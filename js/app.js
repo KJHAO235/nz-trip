@@ -214,6 +214,7 @@
     if (view === 'book') renderBook();
     if (view === 'go') renderGo();
     if (view === 'ask') renderAsk();
+    if (view === 'cost') window.COST.render();
     const h = opts.day ? `${view}-${opts.day}` : view;
     if (location.hash.slice(1) !== h) history.replaceState(null, '', `#${h}`);
     if (!opts.keepScroll) window.scrollTo({ top: Math.min(window.scrollY, $('.hero').offsetHeight), behavior: 'auto' });
@@ -353,6 +354,7 @@
       ${prepNext()}
 
       <div class="sec-title"><h2>花費統計</h2><span class="en">Budget</span></div>
+      <p class="muted">${window.COST ? '<button class="btn sm" data-view-go="cost">看即時花費與記帳</button>' : '這裡是出發前的訂單。旅途中記的帳會即時更新在離線版的「花費」頁：在 LINE 群組輸入「花費」就能打開。'}</p>
       ${costHTML()}
 
       <div class="sec-title"><h2>重複訂房待取消</h2><span class="en">Decide &amp; cancel</span><button class="btn sm" data-jump="cancels">看全部取消期限</button></div>
@@ -1032,8 +1034,8 @@ dayTowns = NZ_LODGE.filter((l) => l.nights.includes(d.id) || (prev && l.nights.i
     }
     if (it.act === 'overview') return { title: it.q, html: `<ul>${DAYS.map((d) => `<li><b>${md(d.date)}（${d.dow}）</b> ${esc(d.title)}</li>`).join('')}</ul>` };
     if (it.act === 'border') { const b = BORDER.find((x) => x.id === qaBorderKey_(it.key, date)); return { title: b.title, html: borderBody(b) }; }
-    if (it.act === 'spend') return { title: it.q, html: `<p>訂單花費統計在「總覽」。旅途中在 LINE 記的帳，請在群組輸入「花費」。</p>${goto('dash', '看花費統計')}` };
-    if (it.act === 'settle') return { title: it.q, html: '<p>分帳記在 LINE 小幫手，請在群組輸入「結算」。</p>' };
+    if (it.act === 'spend') return { title: it.q, html: `${window.COST ? `<p>訂單和旅途中記的帳都在「花費」頁。</p>${goto('cost', '看即時花費')}` : `<p>訂單花費統計在「總覽」。旅途中記的帳，請在 LINE 群組輸入「花費」。</p>${goto('dash', '看花費統計')}`}` };
+    if (it.act === 'settle') return { title: it.q, html: window.COST ? `<p>誰該給誰，在「花費」頁會自動算好。</p>${goto('cost', '看結算')}` : '<p>分帳記在 LINE 小幫手，請在群組輸入「結算」。</p>' };
     if (it.act === 'packing') return { title: it.q, html: PACKING.map((g) => `<p><b>${esc(g.cat)}</b><br>${g.items.map(esc).join('、')}</p>`).join('') };
     if (it.act === 'prep') return { title: it.q, html: `<ul>${PREP.filter((p) => p.date >= askToday()).map((p) => `<li><b>${md(p.date)}</b> ${esc(p.title)}<small>${esc(p.body)}</small></li>`).join('') || '<li>都過了建議日期</li>'}</ul>` };
     if (it.act === 'cancel') return { title: it.q, html: `<ul>${LODGINGS.filter((l) => daysLeft(l) >= 0).sort((a, b) => a.cancel.localeCompare(b.cancel)).map((l) => `<li><b>${md(l.cancel)}</b> ${esc(l.name)} ${cancelTag(l)}</li>`).join('')}</ul>${goto('book', '看全部訂單')}` };
@@ -1079,7 +1081,7 @@ dayTowns = NZ_LODGE.filter((l) => l.nights.includes(d.id) || (prev && l.nights.i
 
   function fromHash(keepScroll) {
     const [v0, d0] = location.hash.slice(1).split(/[-/]/);
-    show(['dash', 'days', 'map', 'border', 'book', 'go', 'ask'].includes(v0) ? v0 : 'dash', { day: d0 && dayById(d0) ? d0 : undefined, keepScroll });
+    show((['dash', 'days', 'map', 'border', 'book', 'go', 'ask'].includes(v0) || (v0 === 'cost' && window.COST)) ? v0 : 'dash', { day: d0 && dayById(d0) ? d0 : undefined, keepScroll });
   }
   window.addEventListener('hashchange', () => fromHash(false));
   fromHash(true);

@@ -14,6 +14,7 @@
   <meta name="description" content="2027/2/3–2/16 紐西蘭南島自駕互動行程">
   <link rel="stylesheet" href="css/leaflet.css">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/cost.css">
 </head>
 <body>
   <header class="hero">
@@ -49,6 +50,7 @@
     <button data-view="border">出入境</button>
     <button data-view="book">預約管理</button>
     <button data-view="go">出發提醒</button>
+    <button data-view="cost">花費</button>
     <button data-view="ask">問答</button>
     <span class="sync" id="sync" data-s="local"></span>
   </nav>
@@ -71,12 +73,13 @@
     <section id="view-border" class="view"></section>
     <section id="view-book" class="view"></section>
     <section id="view-go" class="view"></section>
+    <section id="view-cost" class="view"></section>
     <section id="view-ask" class="view"></section>
   </main>
 
   <footer class="foot">
     <p>所有時間都是當地時間（台灣、新加坡 UTC+8；墨爾本 UTC+11；紐西蘭 UTC+13）。距離與時間為規劃估算，實際依道路、天候、交通調整。</p>
-    <p>離線版：勾選與備註只存在這支手機，不會和旅伴同步。</p>
+    <p>離線版：勾選與備註只存在這支手機，不會和旅伴同步；「花費」頁例外，連上網就會和 LINE 帳本同步。</p>
   </footer>
 
   <div class="toast" id="toast">已儲存</div>
@@ -90,6 +93,8 @@
   <script src="js/routes.js"></script>
   <script src="js/qa.js"></script>
   <script src="js/qa-match.js"></script>
+  <script src="js/ledger.js"></script>
+  <script src="js/cost.js"></script>
   <script src="js/app.js"></script>
   <script type="module" src="js/offline.js"></script>
 </body>
