@@ -10,6 +10,7 @@ const PREP = [
   { id: 'idp', date: '2026-12-31', cat: '證件', title: '三位駕駛辦國際駕照', body: '到監理所辦理。取車和開車都要帶台灣駕照正本，加上國際駕照或 NZTA 認可的英文譯本。GO Rentals 的信寫的是認可譯本，先問清楚國際駕照是否可以。' },
   { id: 'chc', date: '2027-01-04', cat: '住宿', title: '決定 2/5 基督城住哪間', body: '4 筆留 1 筆。先問房東凌晨 01:15 左右能否入住；Avonhead 的免費取消到 1/7。' },
   { id: 'qt', date: '2027-01-06', cat: '住宿', title: '決定 2/9–2/11 皇后鎮住哪間', body: '3 筆留 1 筆。Spinnaker Bay 的免費取消到 1/9。' },
+  { id: 'sin', date: '2027-01-06', cat: '住宿', title: '訂新加坡過夜住宿（待訂）', body: '2/16 00:15 到、11:40 飛，訂 2/15 入住、2/16 退房，6 人。轉機區內的過境旅館不用入境；住 Jewel、T3 旁或市區要入境，並填 SGAC。', url: 'https://www.changiairport.com/en/at-changi/facilities-and-services-directory/transit-hotels.html' },
   { id: 'nzeta', date: '2027-01-08', cat: '簽證', title: '申請紐西蘭 NZeTA（每人）', body: '用官方 NZeTA app 申請最便宜，一次可辦 10 人。官方說審核最多 72 小時，別拖到最後一週。費用：NZeTA NZD 17 起，另加觀光稅 IVL（NZD 100），以付款頁為準。效期 2 年。', url: 'https://www.immigration.govt.nz/visas/new-zealand-electronic-travel-authority-nzeta/' },
   { id: 'aueta', date: '2027-01-08', cat: '簽證', title: '申請澳洲 ETA（每人）', body: '2/4 和 2/15 都會在墨爾本入境，所以澳洲也要辦；12 個月內可多次入境，辦一次就好。用官方 Australian ETA app 申請，服務費 AUD 20。', url: 'https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/electronic-travel-authority-601' },
   { id: 'tours', date: '2027-01-10', cat: '活動', title: '預約觀星團、冰河船、天空纜車', body: '2/10 Skyline、2/11 觀星團、2/12 Glacier Explorers 目前都沒找到訂單。2 月是旺季，觀星團和冰河船先訂。' },

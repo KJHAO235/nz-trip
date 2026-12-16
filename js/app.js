@@ -339,7 +339,7 @@
     $('#view-dash').innerHTML = `
       <div class="stats">
         <div class="card stat"><div class="k">旅行日期</div><div class="v">2/3 – 2/16</div><div class="d">2027 · 夏季 · 南島 2/5 – 2/15</div></div>
-        <div class="card stat"><div class="k">總天數</div><div class="v">14<small>天</small></div><div class="d">住宿 ${nights.length} 晚 · ${towns} 個城鎮 · ${TRIP.travelers}</div></div>
+        <div class="card stat"><div class="k">總天數</div><div class="v">14<small>天</small></div><div class="d">住宿 ${nights.length} 晚＋新加坡待訂 · ${towns} 個城鎮 · ${TRIP.travelers}</div></div>
         <div class="card stat"><div class="k">總行駛里程</div><div class="v">≈ ${totalKm.toLocaleString()}<small>km</small></div><div class="d">自駕 2/6 – 2/13 · ${TRIP.drivers} 位駕駛輪替</div></div>
         <div class="card stat"><div class="k">純開車時間</div><div class="v">≈ ${Math.round(totalH)}<small>小時</small></div><div class="d">最長一天 ${maxH} 小時（2/9 Milford）</div></div>
       </div>
@@ -362,6 +362,7 @@
       <div class="card stay-line"><div class="stay-track">
         ${nights.map((d) => `<div class="stay-seg" data-goto="${d.id}" style="--seg:${DAY_COLORS[d.n]}" title="前往 Day ${d.n}">
           <span class="dot"></span><div class="dt">${md(d.date)}（${d.dow}）</div><div class="pl">${esc(d.stay)}</div></div>`).join('')}
+        ${DAYS.filter((d) => d.stayTodo).map((d) => `<div class="stay-seg todo" data-goto="${d.id}" title="前往 Day ${d.n}"><span class="dot"></span><div class="dt">${md(d.date)}（${d.dow}）</div><div class="pl">${esc(d.stay)}</div></div>`).join('')}
       </div></div>
 
       <div class="sec-title"><h2>每日強度與駕駛時間</h2><span class="en">Pace of the trip</span></div>
@@ -451,7 +452,7 @@
             ${day.stayStop ? `<div class="lodge-form" data-lodge="${day.id}">
               <label>電話<input class="fld" data-k="phone" value="${esc(L.phone || '')}" placeholder="+64 …"></label>
               <label>住宿備註<input class="fld" data-k="memo" value="${esc(L.memo || '')}" placeholder="公開網頁，請勿填確認編號或門鎖密碼"></label>
-            </div>` : '<div class="muted">今晚在機上或機場，沒有住宿。</div>'}
+            </div>` : day.stayTodo ? `<div class="lg-warn">新加坡住宿待訂</div><p class="muted">${esc(day.stayTodo)}</p>` : '<div class="muted">今晚在機上或機場，沒有住宿。</div>'}
           </div>
           <div class="aside-block">
             <h4>🚗 行車資訊</h4>
@@ -594,7 +595,7 @@
   const waterLayer = (list) => L.polygon(list.map((p) => p.map(decodeLine)), { pane: 'lines', renderer: rndr(), interactive: false, stroke: false, fillColor: COL.water, fillOpacity: 1, smoothFactor: .5 });
   function syncBase() {
     const B = window.BASEMAP; if (!B) return;
-    const z = map.getZoom(), mel = mapDay === 'mel', S0 = mel ? B.mel : B, k = mel ? 'mel-' : '';
+    const z = map.getZoom(), mel = !!MEL_DAYS[mapDay], S0 = mel ? B.mel : B, k = mel ? 'mel-' : '';
     const want = [['water', z >= 8.5 && z < 12.5, () => waterLayer(S0.water)], ['waterTown', z >= 12.5, () => L.layerGroup([waterLayer(S0.water), waterLayer(S0.waterTown)])],
       ['street', z >= 12, () => lineLayer(S0.street, COL.street, 2.2, '#cfd3c6')], ['sub', z >= 8.5, () => lineLayer(S0.sub, COL.sub, 1.6, '#c9b98f')], ['main', z >= 7, () => lineLayer(S0.main, COL.main, 1.8, '#fff')]];
     const on = {}; want.forEach(([n, ok, make]) => { if (ok) { on[k + n] = 1; base[k + n] = base[k + n] || make(); } });
@@ -653,7 +654,7 @@
   function openMap(dayId) {
     if (dayId) mapDay = dayId;
     if (['a3', 'r16'].includes(mapDay)) mapDay = 'all';
-    if (mapDay === 'a4') mapDay = 'mel';
+    if (['a4', 'mel'].includes(mapDay)) mapDay = 'd0';
     if (!map) {
       if (typeof L === 'undefined') { $('#map').innerHTML = '<p style="padding:20px">地圖元件載入失敗，請確認網路連線。</p>'; return; }
       map = L.map('map', { scrollWheelZoom: true, zoomSnap: 0.5, minZoom: 5.5, maxZoom: 15, maxBoundsViscosity: .8, center: [-44.5, 170], zoom: 6.5 });
@@ -676,16 +677,16 @@
   }
 
   const MAP_DAYS = DAYS.filter((d) => d.route.length);
+  const MEL_DAYS = { d0: ['southern-cross', 'qvm', 'slv', 'laneways', 'flinders'], d10: ['southern-cross', 'lune', 'mel-gardens', 'shrine', 'southbank', 'ngv', 'emporium'] };
   function renderMapChips() {
-    $('#map-days').innerHTML = `<button class="chip ${mapDay === 'all' ? 'on' : ''}" data-mapday="all">全程路線</button><button class="chip ${mapDay === 'mel' ? 'on' : ''}" data-mapday="mel">墨爾本</button>` +
-      MAP_DAYS.map((d) => `<button class="chip ${mapDay === d.id ? 'on' : ''}" data-mapday="${d.id}"><i style="background:${DAY_COLORS[d.n]}"></i>${md(d.date)}</button>`).join('');
+    $('#map-days').innerHTML = `<button class="chip ${mapDay === 'all' ? 'on' : ''}" data-mapday="all">全程路線</button>` +
+      MAP_DAYS.map((d) => `<button class="chip ${mapDay === d.id ? 'on' : ''}" data-mapday="${d.id}"><i style="background:${DAY_COLORS[d.n]}"></i>${md(d.date)}${MEL_DAYS[d.id] ? ' 墨爾本' : ''}</button>`).join('');
   }
-  const MEL_STOPS = ['mel-air', 'southern-cross', 'qvm', 'flinders', 'ngv', 'mel-gardens'];
 
   function drawMap(fit) {
     if (!map) return;
     group.clearLayers(); map.closePopup();
-    const bounds = [], mel = mapDay === 'mel', put1 = (id, n) => { const s = STOPS[id]; L.marker([s.lat, s.lng], { icon: icon(s, n) }).bindTooltip(esc(s.zh || s.name)).bindPopup(popup(id), { maxWidth: 280 }).addTo(group); bounds.push([s.lat, s.lng]); };
+    const bounds = [], mel = !!MEL_DAYS[mapDay], put1 = (id, n) => { const s = STOPS[id]; L.marker([s.lat, s.lng], { icon: icon(s, n) }).bindTooltip(esc(s.zh || s.name)).bindPopup(popup(id), { maxWidth: 280 }).addTo(group); bounds.push([s.lat, s.lng]); };
     map.setMaxBounds(null);
     [dayCity, dayLodge].forEach((l) => l && map.removeLayer(l)); dayCity = dayLodge = null; dayTowns = [];
     $('#legend').style.display = mapDay === 'all' ? 'none' : '';
@@ -700,8 +701,11 @@
       });
       renderMapInfoAll();
     } else if (mel) {
-      MEL_STOPS.forEach((id) => put1(id)); lodgePins(LODGINGS.filter((l) => l.no === 1)).forEach((m) => m.addTo(group)); bounds.push(LODGINGS[0].ll);
-      bounds.splice(0, 1); renderMapInfoMel();
+      const ids = MEL_DAYS[mapDay]; put1('mel-air'); bounds.pop();
+      L.polyline(ids.map((id) => [STOPS[id].lat, STOPS[id].lng]), { color: '#1f5f7d', weight: 3, dashArray: '5 8', opacity: .75, interactive: false }).addTo(group);
+      ids.forEach((id, i) => put1(id, i + 1));
+      if (mapDay === 'd0') { lodgePins(LODGINGS.filter((l) => l.no === 1)).forEach((m) => m.addTo(group)); bounds.push(LODGINGS[0].ll); }
+      renderMapInfoMel(dayById(mapDay), ids);
     } else {
       const d = dayById(mapDay);
       const r = getRoute(d);
@@ -747,18 +751,19 @@ dayTowns = NZ_LODGE.filter((l) => l.nights.includes(d.id) || (prev && l.nights.i
       <div class="route-sum"><span>總里程 <b>≈ ${totalKm.toLocaleString()}</b> km</span><span>南島住宿 <b>10</b> 晚</span></div>
       <div class="src-note" style="margin-top:8px">點住宿標籤可放大看每一間；放大地圖才會出現景點。點路線或日期看單日。</div>
       <ul class="legs" style="margin-top:12px">
-        <li><div class="stopn" data-mapday="mel"><span class="pin" style="width:14px;height:14px;border-radius:50%;background:#4a565b;top:11px"></span><div><b>墨爾本</b> 去程住一晚、回程停留一天<div class="muted">2/4–2/5、2/15</div></div></div></li>
         ${MAP_DAYS.map((d) => `<li><div class="stopn" data-mapday="${d.id}"><span class="pin" style="width:14px;height:14px;border-radius:50%;background:${DAY_COLORS[d.n]};top:11px"></span>
           <div><b>Day ${d.n}｜${md(d.date)}</b> ${esc(d.title)}<div class="muted">${esc(d.kmText)} · ${esc(d.drive)}</div></div></div></li>`).join('')}
       </ul>
       <div class="src-note">路線用 OSRM 路網事先計算。地圖資料已存在網頁裡，沒有網路也能看。</div>
     </div>`;
   }
-  function renderMapInfoMel() {
-    const li = (id) => { const s = STOPS[id]; return `<li><div class="stopn" data-stop="${id}"><span class="pin"><span class="mk mk-${s.type}" style="width:20px;height:20px;border-width:1px"><span style="font-size:10px">${TYPE_ICON[s.type]}</span></span></span><div><b>${esc(s.name)}</b><div class="muted">${esc(s.zh)}${s.tips ? ' · ' + esc(s.tips) : ''}</div></div></div></li>`; };
-    $('#map-info').innerHTML = `<div class="mi-info"><h3>墨爾本停留</h3><div class="muted">2/4 晚上住一晚，2/5 白天和 2/15 白天各有空檔</div>
-      <ul class="legs">${['mel-hotel', ...MEL_STOPS].map(li).join('')}</ul>
-      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-goto="d0">📋 2/5 時間表</button><button class="btn sm" data-goto="d10">📋 2/15 時間表</button><button class="btn sm" data-view-go="border">🛂 出入境須知</button></div></div>`;
+  function renderMapInfoMel(d, ids) {
+    const at = (id) => { const it = d.items.find((x) => x.stop === id); return it && it.s ? `${it.s}${it.e ? '–' + it.e : ''} · ` : ''; };
+    $('#map-info').innerHTML = `<div class="mi-info"><div class="muted">Day ${d.n}｜${md(d.date)}（${d.dow}）</div><h3>${d.id === 'd0' ? '去程墨爾本：市場與市中心' : '回程墨爾本：花園、美術館與採買'}</h3>
+      <div class="muted">${d.id === 'd0' ? '18:20 從 T2 飛基督城，最晚 15:10 搭 SkyBus' : '08:00 到 T2，19:25 飛新加坡，最晚 16:25 搭 SkyBus'}</div>
+      <ul class="legs">${ids.map((id, i) => { const s = STOPS[id]; return `<li><div class="stopn" data-stop="${id}"><span class="pin"><span class="mk mk-${s.type}" style="width:20px;height:20px;border-width:1px"><span style="font-size:10px">${TYPE_ICON[s.type]}</span></span></span><div><b>${i + 1}. ${esc(s.zh)}</b><div class="muted">${at(id)}${esc(s.name)}</div></div></div></li>`; }).join('')}</ul>
+      <div class="src-note">虛線只是前後順序，不是實際走的路。</div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-goto="${d.id}">📋 查看當日時間表</button><button class="btn sm" data-view-go="border">🛂 出入境須知</button></div></div>`;
   }
 
   function renderMapInfoDay(d, r) {
@@ -814,7 +819,7 @@ dayTowns = NZ_LODGE.filter((l) => l.nights.includes(d.id) || (prev && l.nights.i
       <div class="sec-title" id="stays"><h2>住宿訂房</h2><span class="en">Stays</span></div>
       <div class="lg-sum"><div><b>${LODGINGS.length} 筆</b><span>含重複訂房</span></div><div><b>${twd(sumTwd(LODGINGS))}</b><span>目前合計，含重複</span></div><div><b>${twd(keep(0))} – ${keep(1).toLocaleString('en-US')}</b><span>重複各留 1 筆後</span></div></div>
       ${dupHTML()}
-      <div class="lg-grid">${LODGINGS.map(lodgeCard).join('')}</div>
+      <div class="lg-grid">${LODGINGS.map(lodgeCard).join('')}${DAYS.filter((d) => d.stayTodo).map((d) => `<article class="card lg is-dup"><header><div><h3>新加坡過夜住宿</h3><div class="zh">${md(d.date)} 晚上 · 6 人</div></div><span class="lg-dup">待訂</span></header><p class="lg-tip">${esc(d.stayTodo)}</p></article>`).join('')}</div>
       <p class="muted">來源：Booking.com 訂單，2026/12/15 讀取，全部 6 人。台幣以 12/15 匯率估算（1 NZD ≈ 17.72、1 AUD ≈ 21.36）。免費取消期限為當地時間。確認編號與門鎖密碼不放在網頁上。</p>`;
   }
   function bkCard(b) {
@@ -853,7 +858,7 @@ dayTowns = NZ_LODGE.filter((l) => l.nights.includes(d.id) || (prev && l.nights.i
       <div class="chips">${DAYS.map((x) => `<button class="chip ${x.id === id ? 'on' : ''}" data-goday="${x.id}">${md(x.date)}（${x.dow}）</button>`).join('')}</div>
       <div class="go-head">
         <div class="card"><div class="k">今日出發時間</div><div class="v">${esc(d.depart)}</div><div class="muted">${esc(d.title)}</div></div>
-        <div class="card"><div class="k">今日住宿</div><div class="v">${esc(d.stay)}</div><div class="muted">${esc(stayName(d) || '無住宿')}</div></div>
+        <div class="card"><div class="k">今日住宿</div><div class="v">${esc(d.stay)}</div><div class="muted">${esc(stayName(d) || d.stayTodo || '無住宿')}</div></div>
         <div class="card"><div class="k">明日住宿</div><div class="v">${next ? esc(next.stay) : '—'}</div><div class="muted">${next ? esc(stayName(next) || next.title) : '返台'}</div></div>
       </div>
       <div class="go-grid">
@@ -1022,7 +1027,7 @@ dayTowns = NZ_LODGE.filter((l) => l.nights.includes(d.id) || (prev && l.nights.i
       if (!day) return { title: it.q, html: `<p>${date ? '這天不在行程（2/3–2/16）內。' : '是哪一天？'}</p><div class="chips">${DAYS.map((d) => `<button class="chip" data-askday="${it.id}|${d.date}">${md(d.date)} ${esc(d.dow)}</button>`).join('')}</div>` };
       const t = `${md(day.date)}（${day.dow}）${day.title}`;
       if (it.act === 'weather') return { title: `${t}｜天候備案`, html: `<p>${esc(day.weather)}</p><p class="muted">這裡查不到即時天氣，請看 <a href="https://www.metservice.com/" target="_blank" rel="noopener">MetService</a>。</p>` };
-      if (it.act === 'stay') { const a = lodgesOf(day.id); return { title: `${t}｜住宿`, html: a.length ? (a.length > 1 ? `<p>這晚重複訂了 ${a.length} 間，還沒決定：</p>` : '') + a.map((l) => lodgeFold(l, a.length === 1)).join('') : '<p>這天沒有住宿。</p>' }; }
+      if (it.act === 'stay') { const a = lodgesOf(day.id); return { title: `${t}｜住宿`, html: a.length ? (a.length > 1 ? `<p>這晚重複訂了 ${a.length} 間，還沒決定：</p>` : '') + a.map((l) => lodgeFold(l, a.length === 1)).join('') : `<p>${day.stayTodo ? `<b>${esc(day.stay)}</b><br>${esc(day.stayTodo)}` : '這天沒有住宿。'}</p>` }; }
       return { title: t, html: `<p><b>出發：${esc(day.depart)}</b></p><ul>${day.items.filter((i) => i.fixed || i.pri === '必去').map((i) => `<li>${i.fixed ? '❗' : ''}<b>${esc(i.s || '')}</b> ${esc(i.name)}${i.note ? `<small>${esc(i.note)}</small>` : ''}</li>`).join('')}</ul>${goto('days|' + day.id, '看完整時間表')}` };
     }
     if (it.act === 'overview') return { title: it.q, html: `<ul>${DAYS.map((d) => `<li><b>${md(d.date)}（${d.dow}）</b> ${esc(d.title)}</li>`).join('')}</ul>` };
