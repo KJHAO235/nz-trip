@@ -32,3 +32,8 @@
 .cost-form > .btn { justify-content: center; text-align: center; }
 #cost-list > .sec-title { margin-top: 28px; }
 .tabs:has([data-view="cost"].on) .sync { display: none; }
+/* iPhone 的日期欄和選單有自己的寬高，要關掉內建外觀才會照版面走 */
+.cost-form > label { min-width: 0; }
+.cost-form > label .fld { -webkit-appearance: none; appearance: none; box-sizing: border-box; min-width: 0; max-width: 100%; height: 46px; color: var(--ink); }
+.cost-form > label input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+.cost-form > label select.fld { padding-right: 30px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%234a565b' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 11px center; }
