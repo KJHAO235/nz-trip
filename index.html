@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>南島自駕行程（離線版）</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#2f6f8f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="南島自駕">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <meta name="claude:search" content="紐西蘭南島 11 天自駕互動行程：每日時間表、路線地圖、住宿訂房與取消期限、活動預約、打包清單和出發提醒。可勾選完成項目與調整時間。湖水藍與森林綠的旅遊雜誌風格。">
+  <meta name="description" content="2027/2/5–2/15 紐西蘭南島自駕互動行程">
+  <link rel="stylesheet" href="css/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="hero">
+    <svg class="hero-art" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#cfe3ea"/><stop offset="1" stop-color="#eef3ef"/>
+        </linearGradient>
+        <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#5fa7bd"/><stop offset="1" stop-color="#2f6f8f"/>
+        </linearGradient>
+      </defs>
+      <rect width="1440" height="420" fill="url(#sky)"/>
+      <path d="M0 260 L120 170 L190 210 L300 90 L360 140 L420 110 L520 200 L610 120 L690 60 L760 130 L840 100 L930 180 L1010 120 L1100 170 L1190 80 L1270 150 L1340 120 L1440 190 L1440 300 L0 300Z" fill="#9aa9ad"/>
+      <path d="M690 60 L720 88 L705 92 L690 80 L676 96 L664 90Z M300 90 L322 112 L300 108 L286 118Z M1190 80 L1214 104 L1196 102 L1180 112Z" fill="#fff" opacity=".9"/>
+      <path d="M0 290 L140 230 L260 260 L380 210 L500 250 L640 200 L780 250 L900 215 L1040 255 L1180 210 L1300 245 L1440 225 L1440 320 L0 320Z" fill="#6f8a7d"/>
+      <path d="M0 312 C240 300 480 318 720 306 C960 296 1200 316 1440 304 L1440 420 L0 420Z" fill="url(#lake)"/>
+      <path d="M0 330 L60 300 L90 318 L130 280 L170 316 L210 296 L250 322 L0 340Z M1190 340 L1250 296 L1280 314 L1320 276 L1360 312 L1400 288 L1440 310 L1440 345Z" fill="#2e4f3d"/>
+      <g stroke="#fff" stroke-opacity=".35" stroke-width="2"><path d="M300 350 h120 M700 372 h180 M1020 352 h90 M480 392 h140"/></g>
+    </svg>
+    <div class="hero-inner">
+      <p class="eyebrow">South Island · Aotearoa New Zealand</p>
+      <h1>紐西蘭南島自駕<span>11 天 10 夜</span></h1>
+      <p class="hero-sub">2027 / 2 / 5 – 2 / 15　·　Christchurch 出發 · 環南島一圈</p>
+      <p class="hero-count" id="countdown"></p>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="主要區塊">
+    <button data-view="dash" class="on">總覽</button>
+    <button data-view="days">每日行程</button>
+    <button data-view="map">地圖</button>
+    <button data-view="book">預約管理</button>
+    <button data-view="go">出發提醒</button>
+    <button data-view="ask">問答</button>
+    <span class="sync" id="sync" data-s="local"></span>
+  </nav>
+
+  <main>
+    <section id="view-dash" class="view on"></section>
+    <section id="view-days" class="view"></section>
+    <section id="view-map" class="view">
+      <div class="map-wrap">
+        <div class="map-side">
+          <div class="chips" id="map-days"></div>
+          <div id="map-info"></div>
+        </div>
+        <div class="map-main">
+          <div id="map"></div>
+          <div class="legend" id="legend"></div>
+        </div>
+      </div>
+    </section>
+    <section id="view-book" class="view"></section>
+    <section id="view-go" class="view"></section>
+    <section id="view-ask" class="view"></section>
+  </main>
+
+  <footer class="foot">
+    <p>所有時間為紐西蘭當地時間（NZDT, UTC+13）。距離與時間為規劃估算，實際依道路、天候、交通調整。</p>
+    <p>離線版：勾選與備註只存在這支手機，不會和旅伴同步。</p>
+  </footer>
+
+  <div class="toast" id="toast">已儲存</div>
+
+  <script src="js/leaflet.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/lodgings.js"></script>
+  <script src="js/prep.js"></script>
+  <script src="js/basemap.js"></script>
+  <script src="js/routes.js"></script>
+  <script src="js/qa.js"></script>
+  <script src="js/qa-match.js"></script>
+  <script src="js/app.js"></script>
+  <script type="module" src="js/offline.js"></script>
+</body>
+</html>
