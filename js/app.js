@@ -791,7 +791,7 @@ dayTowns = NZ_LODGE.filter((l) => l.nights.includes(d.id) || (prev && l.nights.i
       <div class="bd-grid">${fl.map((t) => `<div class="card bd"><h3>${esc(t.name)}</h3><ol class="bd-fl">${t.legs.map(([a, b, c]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span><small>${esc(c)}</small></li>`).join('')}</ol><p class="muted">托運：${esc(t.bag)}</p></div>`).join('')}</div>
       <p class="muted">時間都是當地時間。信箱裡只有 5 位旅客的機票，第 6 位請自行確認；沒有找到航班異動通知，出發前 3 天再看一次航空公司網站。</p>
       <div class="sec-title"><h2>要辦的證件與申報</h2><span class="en">Permits</span></div>
-      <div class="card bd-per">${PERMITS.map((p) => `<div><div><b>${esc(p.name)}</b><small>${esc(p.who)} · ${esc(p.when)}</small></div><p>${esc(p.body)}</p>${ext('官方網站', p.url)}</div>`).join('')}</div>
+      <div class="card bd-per">${PERMITS.map((p) => `<div class="${p.track ? 'must' : ''}"><div><b>${esc(p.name)}</b><small>${esc(p.who)}</small><em>${esc(p.when)}</em></div><p>${esc(p.body)}${p.ready ? `<br><b>先準備：</b>${esc(p.ready)}` : ''}</p>${ext('官方網站', p.url)}</div>`).join('')}</div>
       <div class="sec-title"><h2>每一站要注意什麼</h2><span class="en">At the border</span></div>
       <div class="bd-grid">${BORDER.map((b) => `<article class="card bd" id="bd-${b.id}"><h3>${b.flag} ${esc(b.title)}</h3>${borderBody(b)}</article>`).join('')}</div>
       <p class="muted">2026/12/16 依各國官方網頁整理，規定會變，出發前一週再點連結確認。LINE 會在每一站的前一晚自動提醒。</p>`;

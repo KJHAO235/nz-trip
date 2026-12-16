@@ -3,12 +3,13 @@
    - date：LINE 會在前一晚推播這一段；id 給問答庫（qa.js 的 key）使用
    - 公開網頁：不要寫姓名、票號、訂單編號
    ========================================================= */
+// short：LINE 回報用的名稱；open：哪天起可以填；due：最晚哪天；on：LINE 固定在這幾天晚上提醒；track：要不要統計 6 人填完沒
 const PERMITS = [
-  { name: '澳洲 ETA（601）', who: '每人都要', when: '1/8 前', body: '來回都會在墨爾本入境。用官方 Australian ETA app 申請，服務費 AUD 20；12 個月內可多次入境，所以 2/4 和 2/15 辦一次就好。', url: 'https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/electronic-travel-authority-601' },
-  { name: '紐西蘭 NZeTA＋觀光稅 IVL', who: '每人都要', when: '1/8 前', body: '用官方 NZeTA app 最便宜：NZD 17，另加 IVL NZD 100。官方說要預留 72 小時審核，效期 2 年。', url: 'https://www.immigration.govt.nz/visas/new-zealand-electronic-travel-authority-nzeta/' },
-  { name: '紐西蘭入境申報 NZTD', who: '每人都要', when: '2/4 18:20 起', body: '免費。我們中途在墨爾本入境過夜，所以最早是墨爾本起飛前 24 小時才能送出，過紐西蘭海關前要完成。', url: 'https://www.travellerdeclaration.govt.nz/' },
-  { name: '澳洲入境旅客卡 IPC', who: '每人、每次入境', when: '2/4、2/15 各一張', body: '機上或機場領紙本，要用英文填。官網有繁體中文範本可以先看。', url: 'https://www.abf.gov.au/entering-and-leaving-australia/crossing-the-border/at-the-border/incoming-passenger-card-%28ipc%29' },
-  { name: '新加坡入境卡 SGAC', who: '留在轉機區就不用', when: '要出機場才填', body: '免費，抵達前 3 天內（含當天）線上填。台灣護照效期 6 個月以上可免簽停留 30 天。', url: 'https://www.ica.gov.sg/information-and-e-services/entry-and-departure/entering-singapore/sg-arrival-card-with-electronic-health-declaration' },
+  { id: 'aueta', short: 'ETA', name: '澳洲 ETA（601）', who: '每人都要', when: '現在就能填，1/8 前完成', open: '2026-12-16', due: '2027-01-08', on: ['2026-12-16'], track: true, ready: '護照、信用卡，本人在場當場拍臉。要換發護照的人，先換好再辦。', body: '來回都會在墨爾本入境。用官方 Australian ETA app 申請，服務費 AUD 20；12 個月內可多次入境，所以 2/4 和 2/15 辦一次就好。', url: 'https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/electronic-travel-authority-601' },
+  { id: 'nzeta', short: 'NZeTA', name: '紐西蘭 NZeTA＋觀光稅 IVL', who: '每人都要', when: '現在就能填，1/8 前完成', open: '2026-12-16', due: '2027-01-08', on: ['2026-12-16'], track: true, ready: '護照、信用卡、可以拍照的手機。app 一次可辦 10 人。', body: '用官方 NZeTA app 最便宜：NZD 17，另加 IVL NZD 100。官方說要預留 72 小時審核，效期 2 年。', url: 'https://www.immigration.govt.nz/visas/new-zealand-electronic-travel-authority-nzeta/' },
+  { id: 'nztd', short: 'NZTD', name: '紐西蘭入境申報 NZTD', who: '每人都要', when: '2/4 18:20 起才能送出', open: '2027-02-04', due: '2027-02-05', on: ['2027-02-03', '2027-02-04', '2027-02-05'], track: true, ready: '護照、基督城第一晚的地址、過去 30 天去過的國家、航班 NZ218、要帶進紐西蘭的食物和藥品。', body: '免費。我們在墨爾本過夜，所以最早是墨爾本起飛前 24 小時才能送出（墨爾本時間），過紐西蘭海關前要完成。', url: 'https://www.travellerdeclaration.govt.nz/' },
+  { id: 'ipc', short: 'IPC', name: '澳洲入境旅客卡 IPC', who: '每人、每次入境', when: '2/4、2/15 各一張紙本', open: '2027-02-04', due: '2027-02-15', on: ['2027-02-03', '2027-02-14'], track: false, ready: '原子筆、護照、航班號碼、在澳洲的住址。', body: '機上或機場領紙本，要用英文填。官網有繁體中文範本可以先看。', url: 'https://www.abf.gov.au/entering-and-leaving-australia/crossing-the-border/at-the-border/incoming-passenger-card-%28ipc%29' },
+  { id: 'sgac', short: 'SGAC', name: '新加坡入境卡 SGAC', who: '留在轉機區就不用', when: '要出機場才填', open: '', due: '', on: [], track: false, ready: '', body: '免費，抵達前 3 天內（含當天）線上填。台灣護照效期 6 個月以上可免簽停留 30 天。', url: 'https://www.ica.gov.sg/information-and-e-services/entry-and-departure/entering-singapore/sg-arrival-card-with-electronic-health-declaration' },
 ];
 const BORDER = [
   { id: 'tw-out', date: '2027-02-03', flag: '🇹🇼', place: '桃園 T1', title: '桃園出境', when: '2/3 20:20 前到機場，23:20 起飛（TR893）',

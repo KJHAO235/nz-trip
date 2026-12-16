@@ -474,4 +474,7 @@ details.rm .bd a { font-size: 13px; }
 .bd-per > div:last-child { border-bottom: 0; }
 .bd-per small { display: block; color: var(--rock); }
 .bd-per p { margin: 0; font-size: 14px; }
+.bd-per em { display: inline-block; margin-top: 4px; font-style: normal; font-weight: 700; font-size: 13px; color: var(--ink-2); }
+.bd-per .must { box-shadow: inset 4px 0 0 #c62828; background: #fff8f7; }
+.bd-per .must em { color: #b3261e; background: #fdecea; border-radius: 6px; padding: 2px 8px; }
 @media (max-width: 780px) { .bd-grid { grid-template-columns: minmax(0, 1fr); } .bd-per > div { grid-template-columns: minmax(0, 1fr); } .bd-per a { justify-self: start; } }
