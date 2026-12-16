@@ -10,8 +10,8 @@ const PREP = [
   { id: 'idp', date: '2026-12-31', cat: '證件', title: '三位駕駛辦國際駕照', body: '到監理所辦理。取車和開車都要帶台灣駕照正本，加上國際駕照或 NZTA 認可的英文譯本。GO Rentals 的信寫的是認可譯本，先問清楚國際駕照是否可以。' },
   { id: 'chc', date: '2027-01-04', cat: '住宿', title: '決定 2/5 基督城住哪間', body: '4 筆留 1 筆。先問房東凌晨 01:15 左右能否入住；Avonhead 的免費取消到 1/7。' },
   { id: 'qt', date: '2027-01-06', cat: '住宿', title: '決定 2/9–2/11 皇后鎮住哪間', body: '3 筆留 1 筆。Spinnaker Bay 的免費取消到 1/9。' },
-  { id: 'nzeta', date: '2027-01-08', cat: '簽證', title: '申請紐西蘭 NZeTA（每人）', body: '用官方 NZeTA app 申請最便宜，一次可辦 10 人。官方說審核最多 72 小時，別拖到最後一週。費用：NZeTA NZD 17 起，另加觀光稅 IVL（查到的資料是 NZD 100），以付款頁為準。效期 2 年。', url: 'https://www.immigration.govt.nz/visas/new-zealand-electronic-travel-authority-nzeta/' },
-  { id: 'aueta', date: '2027-01-08', cat: '簽證', title: '申請澳洲 ETA（每人）', body: '2/4 在墨爾本入境過夜、2/15 又要轉機，所以澳洲也要辦。台灣護照可用 ETA（601），要用官方 Australian ETA app 申請；服務費約 AUD 20，以 app 顯示為準。', url: 'https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/electronic-travel-authority-601' },
+  { id: 'nzeta', date: '2027-01-08', cat: '簽證', title: '申請紐西蘭 NZeTA（每人）', body: '用官方 NZeTA app 申請最便宜，一次可辦 10 人。官方說審核最多 72 小時，別拖到最後一週。費用：NZeTA NZD 17 起，另加觀光稅 IVL（NZD 100），以付款頁為準。效期 2 年。', url: 'https://www.immigration.govt.nz/visas/new-zealand-electronic-travel-authority-nzeta/' },
+  { id: 'aueta', date: '2027-01-08', cat: '簽證', title: '申請澳洲 ETA（每人）', body: '2/4 和 2/15 都會在墨爾本入境，所以澳洲也要辦；12 個月內可多次入境，辦一次就好。用官方 Australian ETA app 申請，服務費 AUD 20。', url: 'https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/electronic-travel-authority-601' },
   { id: 'tours', date: '2027-01-10', cat: '活動', title: '預約觀星團、冰河船、天空纜車', body: '2/10 Skyline、2/11 觀星團、2/12 Glacier Explorers 目前都沒找到訂單。2 月是旺季，觀星團和冰河船先訂。' },
   { id: 'insure', date: '2027-01-15', cat: '保險', title: '投保旅平險與不便險', body: '確認包含海外醫療、班機延誤、行李遺失，並涵蓋 2/3–2/16。機票分開出票，延誤影響下一段時能不能理賠要特別問。' },
   { id: 'esim', date: '2027-01-20', cat: '網路', title: '買 eSIM 或網卡', body: '要涵蓋澳洲 2/4–2/5、2/15 和紐西蘭 2/5–2/15。Milford Road 大多沒有訊號。' },
@@ -22,7 +22,8 @@ const PREP = [
   { id: 'docs', date: '2027-02-01', cat: '文件', title: '下載離線地圖、存好訂單', body: 'Google 地圖離線下載整個南島；機票、住宿、租車和活動的確認信存到手機，再印一份。' },
   { id: 'checkin', date: '2027-02-02', cat: '機票', title: '線上報到、最後檢查行李', body: '酷航 TR893 2/3 23:20 起飛，3 小時前到桃園 T1。GO Rentals 的線上報到也先完成。行動電源和鋰電池放手提。' },
   { id: 'depart', date: '2027-02-03', cat: '機票', title: '今晚出發：TR893 23:20', body: '20:20 前到桃園 T1。確認護照、NZeTA、澳洲 ETA、駕照正本、國際駕照、信用卡。' },
-  { id: 'nztd', date: '2027-02-04', cat: '簽證', title: '填紐西蘭入境申報 NZTD（每人）', body: '免費，出發前 24 小時內才能填，過海關前要完成，用英文填。食物、用過的登山鞋和戶外用品都要申報，漏報至少罰 NZD 400。', url: 'https://www.travellerdeclaration.govt.nz/' },
+  { id: 'nztd', date: '2027-02-05', cat: '簽證', title: '填紐西蘭入境申報 NZTD（每人）', body: '免費，用英文填。2/4 18:20（墨爾本時間）起才能送出，2/4 晚上在墨爾本住宿就可以填，到基督城過海關前要完成。', url: 'https://www.travellerdeclaration.govt.nz/' },
+  { id: 'aucard', date: '2027-02-14', cat: '簽證', title: '清掉吃剩的水果、肉類和蜂蜜', body: '2/15 會再入境澳洲。帶著的食物和紀念品都要在入境旅客卡申報，鞋底泥土也先刷乾淨。', url: 'https://www.abf.gov.au/entering-and-leaving-australia/can-you-bring-it-in/categories/food' },
 ];
 
 const PACKING = [

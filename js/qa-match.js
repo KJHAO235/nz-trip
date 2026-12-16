@@ -50,7 +50,7 @@ function qaDate_(q, today, days) {
   if (/後天/.test(q)) return add(today, 2);
   if (/明天|明早|明晚/.test(q)) return add(today, 1);
   if (/今天|今晚|等等|等一下/.test(q)) return today;
-  if ((m = q.match(/第\s*(\d{1,2}|十一|[一二三四五六七八九十])\s*天/))) return (days[(Number(m[1]) || (m[1] === '十一' ? 11 : ' 一二三四五六七八九十'.indexOf(m[1]))) - 1] || { date: '' }).date;
+  if ((m = q.match(/第\s*(\d{1,2}|十[一二三四]|[一二三四五六七八九十])\s*天/))) return (days[(Number(m[1]) || (m[1].length > 1 ? 10 + ' 一二三四'.indexOf(m[1][1]) : ' 一二三四五六七八九十'.indexOf(m[1]))) - 1] || { date: '' }).date;
   if (/最後一天/.test(q)) return days[days.length - 1].date;
   if (today < '2027-02-01') return '';
   if ((m = q.match(/(?:^|\D)(\d{1,2})\s*[號日]/))) return '2027-02-' + two(m[1]);
@@ -66,4 +66,11 @@ function qaPick_(q, today, days, sem) {
   var kw = qaScores_(q), r = qaRank_(sem ? kw.map(function (k, i) { return sem[i] + .15 * k; }) : kw), date = qaDate_(q, today, days);
   var top = r[0], gap = top.s - r[1].s;
   return { it: top.it, s: top.s, gap: gap, date: date, inTrip: days.some(function (d) { return d.date === date; }), list: r.slice(0, 4).map(function (x) { return x.it; }) };
+}
+
+/* 出入境題有寫日期時，換成當天那一趟（去程或回程） */
+function qaBorderKey_(key, date) {
+  if (date >= '2027-02-15') return { 'sg-go': 'sg-back', 'mel-in': 'mel-back', 'mel-go': 'mel-back' }[key] || key;
+  if (date && date <= '2027-02-05') return { 'sg-back': 'sg-go', 'mel-back': date === '2027-02-05' ? 'mel-go' : 'mel-in' }[key] || key;
+  return key;
 }

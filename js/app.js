@@ -163,7 +163,7 @@
   const PRIS = ['必去', '推薦', '選擇性', '備案'];
   const INTS = ['輕鬆', '普通', '偏累', '高強度'];
   const STATUSES = ['未預約', '待確認', '已預約', '不需要'];
-  const DAY_COLORS = ['#6b7378', '#2f6f8f', '#3a8fa0', '#3f6b4f', '#b5523b', '#8a6bb0', '#c98a2b', '#5d8a54', '#4f7fb0', '#a0607a', '#6b7378'];
+  const DAY_COLORS = ['#6b7378', '#6b7378', '#6b7378', '#6b7378', '#2f6f8f', '#3a8fa0', '#3f6b4f', '#b5523b', '#8a6bb0', '#c98a2b', '#5d8a54', '#4f7fb0', '#a0607a', '#6b7378', '#6b7378'];
   const md = (iso) => { const [, m, d] = iso.split('-'); return `${+m}/${+d}`; };
 
   /* ---------------- 時間計算 ---------------- */
@@ -210,6 +210,7 @@
     if (view === 'dash') renderDash();
     if (view === 'days') renderDays(opts.day);
     if (view === 'map') openMap(opts.day);
+    if (view === 'border') renderBorder();
     if (view === 'book') renderBook();
     if (view === 'go') renderGo();
     if (view === 'ask') renderAsk();
@@ -337,14 +338,16 @@
 
     $('#view-dash').innerHTML = `
       <div class="stats">
-        <div class="card stat"><div class="k">旅行日期</div><div class="v">2/5 – 2/15</div><div class="d">2027 · 夏季 · NZDT</div></div>
-        <div class="card stat"><div class="k">總天數</div><div class="v">11<small>天</small> 10<small>夜</small></div><div class="d">${towns} 個住宿城鎮 · ${TRIP.travelers}</div></div>
+        <div class="card stat"><div class="k">旅行日期</div><div class="v">2/3 – 2/16</div><div class="d">2027 · 夏季 · 南島 2/5 – 2/15</div></div>
+        <div class="card stat"><div class="k">總天數</div><div class="v">14<small>天</small></div><div class="d">住宿 ${nights.length} 晚 · ${towns} 個城鎮 · ${TRIP.travelers}</div></div>
         <div class="card stat"><div class="k">總行駛里程</div><div class="v">≈ ${totalKm.toLocaleString()}<small>km</small></div><div class="d">自駕 2/6 – 2/13 · ${TRIP.drivers} 位駕駛輪替</div></div>
         <div class="card stat"><div class="k">純開車時間</div><div class="v">≈ ${Math.round(totalH)}<small>小時</small></div><div class="d">最長一天 ${maxH} 小時（2/9 Milford）</div></div>
       </div>
       <div class="flights">
-        ${TRIP.flights.map((f, i) => `<div class="card flight"><span class="ic">${['🛬', '👋', '🚙', '🛫'][i]}</span><div><b>${esc(f.label)}</b>${esc(f.time)}</div></div>`).join('')}
+        ${TRIP.flights.map((f) => `<div class="card flight"><span class="ic">${f.ic}</span><div><b>${esc(f.label)}</b>${esc(f.time)}</div></div>`).join('')}
       </div>
+
+      <p class="bd-jump"><button class="btn sm" data-view-go="border">🛂 簽證、轉機與海關申報須知</button></p>
 
       <div class="sec-title"><h2>接下來要準備</h2><span class="en">To do next</span><button class="btn sm" data-prep>看完整時程與行李</button></div>
       ${prepNext()}
@@ -411,7 +414,7 @@
     const open = !!S.open[day.id];
     const L = Object.assign({}, S.lodging[day.id] || {});
     const color = { '輕鬆': '#8fb89b', '普通': '#5fa7bd', '偏累': '#d9a54a', '高強度': '#c2614a' }[day.intensity];
-    const next = DAYS[day.n + 1];
+    const next = DAYS[day.n];
     return `<article class="card day ${open ? 'open' : ''}" id="day-${day.id}">
       <div class="day-head" data-toggle="${day.id}" style="--c:${color}">
         <div class="day-no"><div class="n">Day ${day.n}</div><div class="d">${md(day.date)}</div><div class="w">（${day.dow}）</div></div>
@@ -434,7 +437,8 @@
           <div class="tl">${rows.map((r) => tlItem(day, r)).join('')}</div>
           ${day.notes.length ? `<div class="day-notes"><b>注意事項</b><ul>${day.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></div>` : ''}
           <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn sm" data-map="${day.id}">🗺 在地圖上看這天</button>
+            ${day.route.length || day.id === 'a4' ? `<button class="btn sm" data-map="${day.id}">🗺 在地圖上看這天</button>` : ''}
+            ${day.border ? `<button class="btn sm" data-border="${day.border[0]}">🛂 出入境須知</button>` : ''}
             <button class="btn sm" data-go-day="${day.id}">🎒 出發提醒</button>
             ${S.ov[day.id] && Object.keys(S.ov[day.id]).length ? `<button class="btn sm" data-reset-day="${day.id}">↺ 還原當日時間</button>` : ''}
           </div>
@@ -442,13 +446,12 @@
         <aside class="day-aside">
           <div class="aside-block">
             <h4>🛏 今日住宿</h4>
-            ${LODGINGS.filter((l) => l.before === day.id).map((l) => `<div class="muted">前一晚（2/4 ${esc(l.zh)}）</div>${lodgeFold(l)}`).join('')}
             ${lodgesOf(day.id).length > 1 ? `<div class="lg-warn">重複訂了 ${lodgesOf(day.id).length} 筆，只需留 1 筆</div>` : ''}
             ${lodgesOf(day.id).map((l, i, a) => lodgeFold(l, a.length === 1)).join('')}
             ${day.stayStop ? `<div class="lodge-form" data-lodge="${day.id}">
               <label>電話<input class="fld" data-k="phone" value="${esc(L.phone || '')}" placeholder="+64 …"></label>
               <label>住宿備註<input class="fld" data-k="memo" value="${esc(L.memo || '')}" placeholder="公開網頁，請勿填確認編號或門鎖密碼"></label>
-            </div>` : '<div class="muted">今日搭機返台，無住宿。</div>'}
+            </div>` : '<div class="muted">今晚在機上或機場，沒有住宿。</div>'}
           </div>
           <div class="aside-block">
             <h4>🚗 行車資訊</h4>
@@ -555,10 +558,62 @@
   // 道路路線事先以 OSRM 路網計算好（js/routes.js）；行程改了路線但還沒重算時，改用直線估算
   function getRoute(day) { const r = (window.ROUTES || {})[day.id]; return r && r.key === day.route.join('>') ? r : fallbackRoute(day); }
 
-  function icon(stop, num, dim) {
+  /* 底圖：地形陰影點陣圖＋向量水域與道路（js/basemap.js，離線可用），依縮放層級才解碼需要的圖層 */
+  const COL = { water: '#a8cfde', main: '#e0a458', sub: '#e9cf9c', street: '#ffffff', land: '#eef0e4' };
+  function decodeLine(s) {
+    const out = []; let i = 0, a = 0, b = 0;
+    const next = () => { let r = 0, sh = 0, c; do { c = s.charCodeAt(i++) - 63; r |= (c & 31) << sh; sh += 5; } while (c >= 32); return r & 1 ? ~(r >> 1) : r >> 1; };
+    while (i < s.length) { a += next(); b += next(); out.push([a / 1e5, b / 1e5]); }
+    return out;
+  }
+  const PLACES = [
+    ['Christchurch', '基督城', -43.5309, 172.6364, 5, 11], ['Dunedin', '但尼丁', -45.8741, 170.5036, 5, 11], ['Queenstown', '皇后鎮', -45.0322, 168.661, 5, 11], ['Te Anau', '蒂阿瑙', -45.4145, 167.7175, 5, 11], ['Ōamaru', '奧瑪魯', -45.1, 170.9698, 5, 11], ['Lake Tekapo', '蒂卡波', -44.0045, 170.4777, 5, 11],
+    ['Invercargill', '因弗卡吉爾', -46.4118, 168.347, 6.5, 12], ['Timaru', '提馬魯', -44.393, 171.251, 6.5, 12], ['Wānaka', '瓦納卡', -44.6942, 169.1365, 7.5, 12], ['Milford Sound', '米佛峽灣', -44.6717, 167.9256, 7, 11], ['Mt Cook Village', '庫克山村', -43.7349, 170.0977, 7.5, 12],
+    ['Nelson', '尼爾森', -41.2711, 173.2837, 6, 12], ['Greymouth', '格雷茅斯', -42.4499, 171.208, 6.5, 12], ['Kaikōura', '凱庫拉', -42.4006, 173.6811, 6.5, 12], ['Blenheim', '布倫亨', -41.5119, 173.9546, 7, 12],
+    ['Twizel', '特威澤爾', -44.2575, 170.0994, 8, 13], ['Cromwell', '克倫威爾', -45.0371, 169.1973, 8, 13], ['Arrowtown', '箭鎮', -44.9406, 168.8351, 9.5, 13], ['Ashburton', '', -43.9025, 171.7503, 8, 13], ['Gore', '戈爾', -46.0985, 168.9447, 8, 13], ['Alexandra', '', -45.2551, 169.3922, 8, 13], ['Balclutha', '', -46.2378, 169.7399, 8, 13], ['Geraldine', '', -44.0921, 171.2426, 8.5, 13], ['Fairlie', '', -44.0976, 170.8289, 8.5, 13], ['Omarama', '', -44.4879, 169.9656, 8.5, 13], ['Glenorchy', '', -44.8497, 168.3852, 8.5, 13], ['Manapouri', '', -45.5651, 167.6134, 8.5, 13], ['Lumsden', '', -45.7381, 168.4421, 8.5, 13], ['Franz Josef', '', -43.3874, 170.1819, 8, 13], ['Haast', '', -43.8806, 169.042, 8, 13], ['Akaroa', '', -43.8043, 172.9678, 8, 13], ['Palmerston', '', -45.4843, 170.7154, 8.5, 13], ['Waimate', '', -44.7339, 171.0424, 8.5, 13],
+    ['Lake Wakatipu', '', -45.12, 168.50, 8.5, 12, 'w'], ['Lake Te Anau', '', -45.22, 167.79, 8.5, 12, 'w'], ['Lake Pukaki', '', -44.07, 170.16, 8.5, 12, 'w'], ['Lake Tekapo', '', -43.89, 170.54, 9, 12, 'w'], ['Lake Wānaka', '', -44.53, 169.11, 8.5, 12, 'w'], ['Lake Hāwea', '', -44.49, 169.29, 9, 12, 'w'], ['Lake Manapouri', '', -45.51, 167.48, 9, 12, 'w'],
+    ['▲ Aoraki / Mt Cook 3724 m', '', -43.595, 170.1422, 8.5, 13, 'p'], ['▲ Mt Aspiring', '', -44.3842, 168.7279, 9, 13, 'p'], ['▲ Mitre Peak', '', -44.6326, 167.8549, 10, 14, 'p'],
+    ['墨爾本市中心', '', -37.8136, 144.9631, 9, 13], ['菲利普港灣', '', -37.93, 144.88, 9, 13, 'w'],
+  ];
+  const NZ_VIEW = [[-47.35, 166.25], [-40.45, 174.5]];
+  let base = {}, labels, lodgeLayer, cityLayer, dotLayer, hotLayer, dayCity, dayLodge, dayTowns = [];
+  const TOWN = { Oamaru: 'Ōamaru' };
+  function buildBase() {
+    const B = window.BASEMAP; if (!B) return;
+    map.createPane('relief').style.zIndex = 150; map.createPane('lines').style.zIndex = 250; map.createPane('names').style.zIndex = 450;
+    map.getPane('lines').style.pointerEvents = 'none'; map.getPane('names').style.pointerEvents = 'none';
+    L.imageOverlay(B.img, B.bounds, { pane: 'relief', interactive: false }).addTo(map);
+    L.rectangle(B.mel.land, { pane: 'lines', renderer: rndr(), stroke: false, fillColor: COL.land, fillOpacity: 1, interactive: false }).addTo(map);
+  }
+  let cnv; const rndr = () => (cnv = cnv || L.canvas({ pane: 'lines', padding: .2 }));
+  function lineLayer(list, color, weight, casing) {
+    const g = L.layerGroup(), pts = list.map(decodeLine), o = { pane: 'lines', renderer: rndr(), interactive: false, lineJoin: 'round' };
+    if (casing) g.addLayer(L.polyline(pts, { ...o, color: casing, weight: weight + 1.6 }));
+    g.addLayer(L.polyline(pts, { ...o, color, weight })); return g;
+  }
+  const waterLayer = (list) => L.polygon(list.map((p) => p.map(decodeLine)), { pane: 'lines', renderer: rndr(), interactive: false, stroke: false, fillColor: COL.water, fillOpacity: 1, smoothFactor: .5 });
+  function syncBase() {
+    const B = window.BASEMAP; if (!B) return;
+    const z = map.getZoom(), mel = mapDay === 'mel', S0 = mel ? B.mel : B, k = mel ? 'mel-' : '';
+    const want = [['water', z >= 8.5 && z < 12.5, () => waterLayer(S0.water)], ['waterTown', z >= 12.5, () => L.layerGroup([waterLayer(S0.water), waterLayer(S0.waterTown)])],
+      ['street', z >= 12, () => lineLayer(S0.street, COL.street, 2.2, '#cfd3c6')], ['sub', z >= 8.5, () => lineLayer(S0.sub, COL.sub, 1.6, '#c9b98f')], ['main', z >= 7, () => lineLayer(S0.main, COL.main, 1.8, '#fff')]];
+    const on = {}; want.forEach(([n, ok, make]) => { if (ok) { on[k + n] = 1; base[k + n] = base[k + n] || make(); } });
+    const order = want.map(([n]) => k + n).filter((n) => on[n]), changed = Object.keys(base).some((n) => map.hasLayer(base[n]) !== !!on[n]);
+    if (changed) { Object.keys(base).forEach((n) => map.hasLayer(base[n]) && map.removeLayer(base[n])); order.forEach((n) => base[n].addTo(map)); }
+    labels.clearLayers();
+    const pills = z < 10.5 ? (mapDay === 'all' ? NZ_LODGE : dayTowns).map((l) => TOWN[l.city] || l.city) : [];
+    PLACES.forEach(([n, zh, a, o, z0, z1, t], i) => {
+      if (z < z0 || z > z1 || (i < 6 && pills.includes(n)) || (window.innerWidth < 640 && z < z0 + .5 && i > 5)) return;
+      L.marker([a, o], { pane: 'names', interactive: false, keyboard: false, icon: L.divIcon({ className: 'pl ' + (t === 'w' ? 'pl-w' : t === 'p' ? 'pl-p' : 'pl-t'), iconSize: [0, 0], html: `<span>${esc(zh || n)}${zh ? `<small>${esc(n)}</small>` : ''}</span>` }) }).addTo(labels);
+    });
+    [[cityLayer, z < 10.5], [lodgeLayer, z >= 10.5], [dotLayer, z >= 8.5 && z < 10.5], [hotLayer, z >= 10.5]].forEach(([l, ok]) => { if (!l) return; if (ok && mapDay === 'all') l.addTo(map); else map.removeLayer(l); });
+    [[dayCity, z < 10.5], [dayLodge, z >= 10.5]].forEach(([l, ok]) => { if (!l) return; if (ok) l.addTo(map); else map.removeLayer(l); });
+  }
+
+  function icon(stop, num) {
     return L.divIcon({
       className: '', iconSize: [30, 30], iconAnchor: [4, 30], popupAnchor: [11, -28],
-      html: `<div class="mk mk-${stop.type} ${dim ? 'dim' : ''}"><span>${TYPE_ICON[stop.type]}</span></div>${num ? `<span class="mk-num">${num}</span>` : ''}`,
+      html: `<div class="mk mk-${stop.type}"><span>${TYPE_ICON[stop.type]}</span></div>${num ? `<span class="mk-num">${num}</span>` : ''}`,
     });
   }
   function popup(id) {
@@ -567,27 +622,52 @@
     return `<div class="pop"><h4>${esc(s.name)}</h4><div class="zh">${esc(s.zh)} · ${TYPE_NAME[s.type]}</div>
       <p>${esc(s.desc)}</p>
       <p><b>停留：</b>${esc(s.stay)}</p>
-      ${s.type === 'lodging' ? LODGINGS.filter((l) => l.nights.some((n) => dayById(n).stayStop === id)).map((l) => `<p><a href="${esc(mapUrl(l))}" target="_blank" rel="noopener">${esc(l.name)} ↗</a> ${dupTag(l)}</p>`).join('') : ''}
       ${s.tips ? `<div class="tp">💡 ${esc(s.tips)}</div>` : ''}
-      ${days.length ? `<p class="zh" style="margin-top:8px">行程：${days.map((d) => `<a href="#days-${d.id}" data-goto="${d.id}">Day ${d.n}</a>`).join('、')}</p>` : ''}</div>`;
+      ${days.length ? `<p class="zh" style="margin-top:8px">行程：${days.map((d) => `<a href="#days-${d.id}" data-goto="${d.id}">${md(d.date)}</a>`).join('、')}</p>` : ''}</div>`;
+  }
+  /* 住宿：每筆訂單一個圖釘；同地址（Northwood 訂兩次）合成一個 */
+  const nightText = (l) => { const ds = l.nights.map((n) => md(dayById(n).date)); return ds.length > 1 ? `${ds[0]}、${ds.slice(1).join('、')}` : ds[0]; };
+  function lodgePins(list) {
+    const by = {}; list.forEach((l) => (by[l.ll.join()] = by[l.ll.join()] || []).push(l));
+    return Object.values(by).map((a) => {
+      const dup = a.every((l) => l.dup);
+      return L.marker(a[0].ll, { zIndexOffset: 500, icon: L.divIcon({ className: 'lgp' + (dup ? ' lgp-dup' : ''), iconSize: [0, 0], html: `<div><b>🛏 ${a.map(nightText).join('、')}${dup ? '？' : ''}</b><span>${esc(a[0].name.replace(/（.*$/, ''))}</span></div>` }) })
+        .bindPopup(`<div class="pop">${a.map((l) => `<h4>${esc(l.name)}</h4><div class="zh">${esc(l.zh)} · 住 ${nightText(l)} ${dupTag(l)}</div>
+          <p>入住 ${esc(l.in)}<br>退房 ${esc(l.out)}</p><p>${esc(l.addr)}</p>${l.no === 1 ? '<p class="zh">圖上是大概位置</p>' : ''}
+          <p><a href="${esc(mapUrl(l))}" target="_blank" rel="noopener">用 Google 地圖開啟 ↗</a></p>${l.dup ? `<div class="tp">這晚重複訂房，只留 1 筆。免費取消到 ${md(l.cancel)}。</div>` : ''}`).join('<hr>')}</div>`, { maxWidth: 280 });
+    });
+  }
+  const NZ_LODGE = LODGINGS.filter((l) => l.no !== 1);
+  const CITY_DIR = { Christchurch: 'tl', Oamaru: 'right', Dunedin: 'right', 'Te Anau': 'bottom', Queenstown: 'top', 'Lake Tekapo': 'top' };
+  function cityPins(list) {
+    const by = {}; list.forEach((l) => (by[l.city] = by[l.city] || []).push(l));
+    return Object.entries(by).map(([c, a]) => {
+      const lat = a.reduce((t, l) => t + l.ll[0], 0) / a.length, lng = a.reduce((t, l) => t + l.ll[1], 0) / a.length;
+      const nights = [...new Set(a.flatMap((l) => l.nights))].map((n) => md(dayById(n).date)), dup = a.filter((l) => l.dup).length;
+      const run = nights.reduce((r, x) => { const last = r[r.length - 1], d = +x.split('/')[1]; if (last && d === last[1] + 1) last[1] = d; else r.push([d, d]); return r; }, []).map(([p, q]) => (p === q ? `2/${p}` : `2/${p}–${q}`)).join('、');
+      return L.marker([lat, lng], { zIndexOffset: 400, title: `${a[0].zh}住宿`, icon: L.divIcon({ className: `cty cty-${CITY_DIR[c] || 'top'}`, iconSize: [0, 0], html: `<i></i><div><b>${esc(a[0].zh)}</b><span>🛏 ${run}${dup ? ` · ${dup} 選 1` : ''}</span></div>` }) })
+        .on('click', () => map.fitBounds(L.latLngBounds(a.map((l) => l.ll)).pad(.25), { maxZoom: 14 }));
+    });
   }
 
   function openMap(dayId) {
     if (dayId) mapDay = dayId;
+    if (['a3', 'r16'].includes(mapDay)) mapDay = 'all';
+    if (mapDay === 'a4') mapDay = 'mel';
     if (!map) {
       if (typeof L === 'undefined') { $('#map').innerHTML = '<p style="padding:20px">地圖元件載入失敗，請確認網路連線。</p>'; return; }
-      map = L.map('map', { scrollWheelZoom: true, zoomSnap: 0.5 });
-      map.setMaxBounds([[-49.5, 163], [-38.5, 178]]);
-      map.setMinZoom(5.5); map.setMaxZoom(13);
+      map = L.map('map', { scrollWheelZoom: true, zoomSnap: 0.5, minZoom: 5.5, maxZoom: 15, maxBoundsViscosity: .8, center: [-44.5, 170], zoom: 6.5 });
       map.attributionControl.setPrefix(false);
-      map.attributionControl.addAttribution('海岸線與湖泊 © Natural Earth · 路線 © OpenStreetMap / OSRM');
-      const BM = window.BASEMAP || { land: [], lakes: [] };
-      L.polygon(BM.land, { color: '#a9b8ad', weight: 1, fillColor: '#eef0e4', fillOpacity: 1, interactive: false }).addTo(map);
-      L.polygon(BM.lakes, { color: '#7fb1c4', weight: 0.8, fillColor: '#9fcbdb', fillOpacity: 1, interactive: false }).addTo(map);
-      group = L.layerGroup().addTo(map);
+      map.attributionControl.addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · © <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · 地形 Mapzen / LINZ');
+      buildBase();
+      labels = L.layerGroup().addTo(map); group = L.layerGroup().addTo(map);
+      cityLayer = L.layerGroup(cityPins(NZ_LODGE)); lodgeLayer = L.layerGroup(lodgePins(NZ_LODGE));
+      const seen = [...new Set(DAYS.flatMap((d) => [...d.route, ...(d.extraStops || []), ...d.items.map((i) => i.stop)]))].filter((id) => id && STOPS[id].type !== 'lodging' && STOPS[id].lat < -40);
+      dotLayer = L.layerGroup(seen.map((id) => { const s = STOPS[id]; return L.circleMarker([s.lat, s.lng], { radius: 5, color: '#fff', weight: 1.5, fillColor: { sight: '#2f6f8f', food: '#c98a2b', trail: '#5d8a54', airport: '#4a565b' }[s.type], fillOpacity: 1 }).bindTooltip(esc(s.zh || s.name)).bindPopup(popup(id), { maxWidth: 280 }); }));
+      hotLayer = L.layerGroup(seen.map((id) => { const s = STOPS[id]; return L.marker([s.lat, s.lng], { icon: icon(s) }).bindTooltip(esc(s.zh || s.name)).bindPopup(popup(id), { maxWidth: 280 }); }));
       $('#legend').innerHTML = Object.keys(TYPE_ICON).map((t) => `<span><span class="mk mk-${t}" style="width:18px;height:18px;border-width:1px"><span style="font-size:9px">${TYPE_ICON[t]}</span></span>${TYPE_NAME[t]}</span>`).join('');
-      const zoomCls = () => $('#map').classList.toggle('zoom-low', map.getZoom() < (window.innerWidth < 640 ? 9 : 8));
-      map.on('zoomend', zoomCls);
+      const sync = () => { $('#map').classList.toggle('zoom-low', map.getZoom() < (window.innerWidth < 640 ? 9 : 8)); syncBase(); };
+      map.on('zoomend', sync);
       map.on('popupopen', (e) => e.popup.getElement().addEventListener('click', onGlobalClick));
     }
     renderMapChips();
@@ -595,27 +675,33 @@
     setTimeout(() => { map.invalidateSize(); drawMap(true); }, 350);
   }
 
+  const MAP_DAYS = DAYS.filter((d) => d.route.length);
   function renderMapChips() {
-    $('#map-days').innerHTML = `<button class="chip ${mapDay === 'all' ? 'on' : ''}" data-mapday="all">全程路線</button>` +
-      DAYS.map((d) => `<button class="chip ${mapDay === d.id ? 'on' : ''}" data-mapday="${d.id}"><i style="background:${DAY_COLORS[d.n]}"></i>${md(d.date)}</button>`).join('');
+    $('#map-days').innerHTML = `<button class="chip ${mapDay === 'all' ? 'on' : ''}" data-mapday="all">全程路線</button><button class="chip ${mapDay === 'mel' ? 'on' : ''}" data-mapday="mel">墨爾本</button>` +
+      MAP_DAYS.map((d) => `<button class="chip ${mapDay === d.id ? 'on' : ''}" data-mapday="${d.id}"><i style="background:${DAY_COLORS[d.n]}"></i>${md(d.date)}</button>`).join('');
   }
+  const MEL_STOPS = ['mel-air', 'southern-cross', 'qvm', 'flinders', 'ngv', 'mel-gardens'];
 
   function drawMap(fit) {
     if (!map) return;
-    group.clearLayers();
-    const bounds = [];
+    group.clearLayers(); map.closePopup();
+    const bounds = [], mel = mapDay === 'mel', put1 = (id, n) => { const s = STOPS[id]; L.marker([s.lat, s.lng], { icon: icon(s, n) }).bindTooltip(esc(s.zh || s.name)).bindPopup(popup(id), { maxWidth: 280 }).addTo(group); bounds.push([s.lat, s.lng]); };
+    map.setMaxBounds(null);
+    [dayCity, dayLodge].forEach((l) => l && map.removeLayer(l)); dayCity = dayLodge = null; dayTowns = [];
+    $('#legend').style.display = mapDay === 'all' ? 'none' : '';
     if (mapDay === 'all') {
-      const used = new Set();
-      DAYS.forEach((d) => {
-        if (d.route.length < 2) return;
-        const r = getRoute(d);
-        L.polyline(r.geom, { color: DAY_COLORS[d.n], weight: 4, opacity: .85, dashArray: r.est ? '6 8' : null })
-          .bindTooltip(`Day ${d.n}｜${md(d.date)} ${d.title}`, { sticky: true }).on('click', () => { mapDay = d.id; renderMapChips(); drawMap(true); })
-          .addTo(group);
-        d.route.forEach((id) => used.add(id));
+      MAP_DAYS.filter((d) => d.route.length > 1 && !d.walking).forEach((d) => L.polyline(getRoute(d).geom, { color: '#fff', weight: 6.5, opacity: .95, interactive: false }).addTo(group));
+      MAP_DAYS.filter((d) => d.route.length > 1 && !d.walking).forEach((d) => {
+        const r = getRoute(d), ln = L.polyline(r.geom, { color: '#1f5f7d', weight: 3.5 }).addTo(group);
+        L.polyline(r.geom, { color: '#000', opacity: 0, weight: 18 }).bindTooltip(`${md(d.date)} ${esc(d.title)}`, { sticky: true })
+          .on('mouseover', () => ln.setStyle({ color: '#b5523b', weight: 5 }).bringToFront()).on('mouseout', () => ln.setStyle({ color: '#1f5f7d', weight: 3.5 }))
+          .on('click', () => { mapDay = d.id; renderMapChips(); drawMap(true); }).addTo(group);
+        r.geom.forEach((g) => bounds.push(g));
       });
-      used.forEach((id) => { const s = STOPS[id]; L.marker([s.lat, s.lng], { icon: icon(s, null, s.type !== 'lodging' && s.type !== 'airport') }).bindPopup(popup(id), { maxWidth: 280 }).addTo(group); bounds.push([s.lat, s.lng]); });
       renderMapInfoAll();
+    } else if (mel) {
+      MEL_STOPS.forEach((id) => put1(id)); lodgePins(LODGINGS.filter((l) => l.no === 1)).forEach((m) => m.addTo(group)); bounds.push(LODGINGS[0].ll);
+      bounds.splice(0, 1); renderMapInfoMel();
     } else {
       const d = dayById(mapDay);
       const r = getRoute(d);
@@ -625,9 +711,13 @@
       }
       const order = [];
       d.route.forEach((id) => { if (!order.includes(id)) order.push(id); });
-      const others = [...new Set([...(d.extraStops || []), ...d.items.map((it) => it.stop)])].filter((id) => id && !order.includes(id));
-      order.forEach((id, i) => { const s = STOPS[id]; L.marker([s.lat, s.lng], { icon: icon(s, i + 1) }).bindPopup(popup(id), { maxWidth: 280 }).addTo(group); bounds.push([s.lat, s.lng]); });
-      others.forEach((id) => { const s = STOPS[id]; L.marker([s.lat, s.lng], { icon: icon(s) }).bindPopup(popup(id), { maxWidth: 280 }).addTo(group); bounds.push([s.lat, s.lng]); });
+      const others = [...new Set([...(d.extraStops || []), ...d.items.map((it) => it.stop)])].filter((id) => id && !order.includes(id) && STOPS[id].lat < -40 && STOPS[id].type !== 'lodging');
+      order.forEach((id, i) => { if (STOPS[id].type === 'lodging') bounds.push([STOPS[id].lat, STOPS[id].lng]); else put1(id, i + 1); });
+      others.forEach((id) => put1(id));
+      // 當天要用到的住宿：今晚的，加上早上退房的
+      const prev = DAYS[d.n - 2];
+dayTowns = NZ_LODGE.filter((l) => l.nights.includes(d.id) || (prev && l.nights.includes(prev.id) && order.includes(prev.stayStop)));
+      dayCity = L.layerGroup(cityPins(dayTowns)); dayLodge = L.layerGroup(lodgePins(dayTowns)); dayTowns.forEach((l) => bounds.push(l.ll));
       // 路段距離標籤：放在道路路線上該段的中點
       const idxs = []; let from = 0;
       d.route.forEach((id) => {
@@ -637,14 +727,16 @@
       });
       d.route.slice(1).forEach((id, i) => {
         const a = STOPS[d.route[i]], b = STOPS[id], leg = r.legs[i];
-        if (!leg || leg.km < 3) return;
+        if (!leg || leg.km < 15) return;
         const mid = r.est ? null : r.geom[Math.round((idxs[i] + idxs[i + 1]) / 2)];
-        L.marker(mid || [(a.lat + b.lat) / 2, (a.lng + b.lng) / 2], { opacity: 0, interactive: false })
+        L.marker(mid || [(a.lat + b.lat) / 2, (a.lng + b.lng) / 2], { icon: L.divIcon({ className: '', iconSize: [0, 0], html: '' }), interactive: false })
           .bindTooltip(`${Math.round(leg.km)} km · ${fmtDur(Math.round(leg.min / 5) * 5)}`, { permanent: true, direction: 'center', className: 'leg-tip' }).addTo(group);
       });
       renderMapInfoDay(d, r);
     }
-    if (fit && bounds.length) map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
+    if (fit && bounds.length) { const sm = window.innerWidth < 640; map.fitBounds(bounds, { paddingTopLeft: sm ? [34, 50] : [60, 60], paddingBottomRight: sm ? [34, 34] : [60, 60], maxZoom: 14, animate: false }); }
+    map.setMaxBounds(mel ? (window.BASEMAP || {}).mel?.land : NZ_VIEW);
+    syncBase();
   }
 
   function renderMapInfoAll() {
@@ -652,13 +744,21 @@
     $('#map-info').innerHTML = `<div class="mi-info">
       <h3>全程南島自駕路線</h3>
       <div class="muted">Christchurch → 東海岸 → Fiordland → Queenstown → Mackenzie 盆地 → Christchurch</div>
-      <div class="route-sum"><span>總里程 <b>≈ ${totalKm.toLocaleString()}</b> km</span><span>住宿 <b>10</b> 晚</span></div>
-      <ul class="legs" style="margin-top:16px">
-        ${DAYS.map((d) => `<li><div class="stopn" data-mapday="${d.id}"><span class="pin" style="width:14px;height:14px;border-radius:50%;background:${DAY_COLORS[d.n]};top:11px"></span>
+      <div class="route-sum"><span>總里程 <b>≈ ${totalKm.toLocaleString()}</b> km</span><span>南島住宿 <b>10</b> 晚</span></div>
+      <div class="src-note" style="margin-top:8px">點住宿標籤可放大看每一間；放大地圖才會出現景點。點路線或日期看單日。</div>
+      <ul class="legs" style="margin-top:12px">
+        <li><div class="stopn" data-mapday="mel"><span class="pin" style="width:14px;height:14px;border-radius:50%;background:#4a565b;top:11px"></span><div><b>墨爾本</b> 去程住一晚、回程停留一天<div class="muted">2/4–2/5、2/15</div></div></div></li>
+        ${MAP_DAYS.map((d) => `<li><div class="stopn" data-mapday="${d.id}"><span class="pin" style="width:14px;height:14px;border-radius:50%;background:${DAY_COLORS[d.n]};top:11px"></span>
           <div><b>Day ${d.n}｜${md(d.date)}</b> ${esc(d.title)}<div class="muted">${esc(d.kmText)} · ${esc(d.drive)}</div></div></div></li>`).join('')}
       </ul>
-      <div class="src-note">實線為事先計算的道路路線（OSRM 路網），虛線為步行或直線示意。點擊路線或日期可單獨查看。</div>
+      <div class="src-note">路線用 OSRM 路網事先計算。地圖資料已存在網頁裡，沒有網路也能看。</div>
     </div>`;
+  }
+  function renderMapInfoMel() {
+    const li = (id) => { const s = STOPS[id]; return `<li><div class="stopn" data-stop="${id}"><span class="pin"><span class="mk mk-${s.type}" style="width:20px;height:20px;border-width:1px"><span style="font-size:10px">${TYPE_ICON[s.type]}</span></span></span><div><b>${esc(s.name)}</b><div class="muted">${esc(s.zh)}${s.tips ? ' · ' + esc(s.tips) : ''}</div></div></div></li>`; };
+    $('#map-info').innerHTML = `<div class="mi-info"><h3>墨爾本停留</h3><div class="muted">2/4 晚上住一晚，2/5 白天和 2/15 白天各有空檔</div>
+      <ul class="legs">${['mel-hotel', ...MEL_STOPS].map(li).join('')}</ul>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-goto="d0">📋 2/5 時間表</button><button class="btn sm" data-goto="d10">📋 2/15 時間表</button><button class="btn sm" data-view-go="border">🛂 出入境須知</button></div></div>`;
   }
 
   function renderMapInfoDay(d, r) {
@@ -679,6 +779,22 @@
       ${d.route.length > 1 ? `<div class="src-note">地圖路段合計約 ${Math.round(sumKm)} km、${fmtDur(Math.round(sumMin / 5) * 5)}（${r.est ? '直線距離換算' : 'OSRM 路網'}估算，不含停留，實際車速通常較慢）。</div>` : ''}
       <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-goto="${d.id}">📋 查看當日時間表</button><button class="btn sm" data-mapday="all">← 全程路線</button></div>
     </div>`;
+  }
+
+  /* ---------------- 出入境 ---------------- */
+  const ext = (t, u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`;
+  const borderBody = (b) => `<p class="bd-when">${esc(b.when)}</p><p class="bd-need">${esc(b.need)}</p><ul>${b.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul><div class="bd-links">${b.links.map(([t, u]) => ext(t, u)).join('')}</div>`;
+  function renderBorder() {
+    const fl = TRANSPORT.filter((t) => t.id !== 'tr-car');
+    $('#view-border').innerHTML = `
+      <div class="sec-title"><h2>航班</h2><span class="en">Flights</span></div>
+      <div class="bd-grid">${fl.map((t) => `<div class="card bd"><h3>${esc(t.name)}</h3><ol class="bd-fl">${t.legs.map(([a, b, c]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span><small>${esc(c)}</small></li>`).join('')}</ol><p class="muted">托運：${esc(t.bag)}</p></div>`).join('')}</div>
+      <p class="muted">時間都是當地時間。信箱裡只有 5 位旅客的機票，第 6 位請自行確認；沒有找到航班異動通知，出發前 3 天再看一次航空公司網站。</p>
+      <div class="sec-title"><h2>要辦的證件與申報</h2><span class="en">Permits</span></div>
+      <div class="card bd-per">${PERMITS.map((p) => `<div><div><b>${esc(p.name)}</b><small>${esc(p.who)} · ${esc(p.when)}</small></div><p>${esc(p.body)}</p>${ext('官方網站', p.url)}</div>`).join('')}</div>
+      <div class="sec-title"><h2>每一站要注意什麼</h2><span class="en">At the border</span></div>
+      <div class="bd-grid">${BORDER.map((b) => `<article class="card bd" id="bd-${b.id}"><h3>${b.flag} ${esc(b.title)}</h3>${borderBody(b)}</article>`).join('')}</div>
+      <p class="muted">2026/12/16 依各國官方網頁整理，規定會變，出發前一週再點連結確認。LINE 會在每一站的前一晚自動提醒。</p>`;
   }
 
   /* ---------------- 預約管理 ---------------- */
@@ -723,11 +839,11 @@
   /* ---------------- 出發提醒 ---------------- */
   function defaultGoDay() {
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Pacific/Auckland' });
-    return (DAYS.find((d) => d.date === today) || DAYS[1]).id;
+    return (DAYS.find((d) => d.date === today) || DAYS[0]).id;
   }
   function renderGo() {
     const id = S.goDay || defaultGoDay();
-    const d = dayById(id), next = DAYS[d.n + 1];
+    const d = dayById(id), next = DAYS[d.n];
     const packState = S.pack[id] || {};
     const custom = S.customPack[id] || [];
     const items = [...d.pack.map((t, i) => ({ t, k: `p${i}` })), ...custom.map((t, i) => ({ t, k: `c${i}`, custom: i }))];
@@ -751,7 +867,7 @@
         </div>
         <div class="card"><h3>🌦 天候備案</h3><div class="weather">${esc(d.weather)}</div>
           ${bks.length ? `<h3 style="margin-top:16px">🎟 今日預約</h3><ul class="tips">${bks.map((b) => { const v = bookingOf(b); return `<li>${esc(v.time)} ${esc(b.name)} <span class="st st-${v.status}">${v.status}</span>${v.order ? ` · #${esc(v.order)}` : ''}</li>`; }).join('')}</ul>` : ''}
-          <div style="margin-top:14px"><button class="btn sm" data-goto="${id}">📋 當日時間表</button> <button class="btn sm" data-map="${id}">🗺 地圖</button></div>
+          <div style="margin-top:14px"><button class="btn sm" data-goto="${id}">📋 當日時間表</button> ${d.route.length || id === 'a4' ? `<button class="btn sm" data-map="${id}">🗺 地圖</button>` : ''} ${d.border ? `<button class="btn sm" data-border="${d.border[0]}">🛂 出入境須知</button>` : ''}</div>
         </div>
       </div>
       <div class="sec-title" id="prep"><h2>行前準備時程</h2><span class="en">Before departure</span></div>
@@ -768,6 +884,10 @@
     if (goto) { e.preventDefault(); show('days', { day: goto.dataset.goto }); return; }
     const mp = t.closest('[data-map]');
     if (mp) { show('map', { day: mp.dataset.map }); return; }
+    const vg = t.closest('[data-view-go]');
+    if (vg) { show(vg.dataset.viewGo); return; }
+    const bo = t.closest('[data-border]');
+    if (bo) { show('border'); setTimeout(() => document.getElementById('bd-' + bo.dataset.border)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); return; }
     const gd = t.closest('[data-go-day]');
     if (gd) { S.goDay = gd.dataset.goDay; save(true); show('go'); return; }
     if (t.closest('[data-stays]')) { show('book'); setTimeout(() => $('#stays')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); return; }
@@ -880,10 +1000,10 @@
   /* ---------------- 啟動 ---------------- */
   (function countdown() {
     const nowNZ = new Date(new Date().toLocaleString('en-US', { timeZone: 'Pacific/Auckland' }));
-    const start = new Date('2027-02-05T23:45:00'), end = new Date('2027-02-15T06:05:00');
-    const days = Math.ceil((start - nowNZ) / 86400000);
+    const start = new Date('2027-02-04T04:20:00'), end = new Date('2027-02-16T21:20:00');
+    const days = Math.round((Date.parse('2027-02-03') - Date.parse(new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' }))) / 864e5);
     const el = $('#countdown');
-    if (nowNZ < start) el.textContent = `距離抵達基督城還有 ${days} 天`;
+    if (nowNZ < start) el.textContent = `距離 2/3 出發還有 ${days} 天`;
     else if (nowNZ < end) { const cur = DAYS.find((d) => d.date === nowNZ.toLocaleDateString('en-CA')); el.textContent = cur ? `旅途中 · 今天是 Day ${cur.n}：${cur.title}` : '旅途中'; }
     else el.textContent = '旅程已完成，歡迎回家 🏡';
   })();
@@ -895,18 +1015,18 @@
   const linkify = (s) => esc(s).replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u.length > 46 ? u.slice(0, 44) + '…' : u}</a>`).replace(/\n/g, '<br>');
   const askItem = (id) => QA.find((x) => x.id === id);
   function askAnswer(it, date) {
-    if (it.act === 'stay' && date === '2027-02-04') it = askItem('melbourne');
     if (/^flight/.test(it.id) && date) it = askItem(date <= '2027-02-05' ? 'flight-go' : date >= '2027-02-15' ? 'flight-back' : it.id);
     const day = DAYS.find((d) => d.date === date);
     const goto = (v, t) => `<p><button class="btn sm" data-goto="${v}">${t}</button></p>`;
     if (['day', 'stay', 'weather'].includes(it.act)) {
-      if (!day) return { title: it.q, html: `<p>${date ? '這天不在南島行程（2/5–2/15）內。' : '是哪一天？'}</p><div class="chips">${DAYS.map((d) => `<button class="chip" data-askday="${it.id}|${d.date}">${md(d.date)} ${esc(d.dow)}</button>`).join('')}</div>` };
+      if (!day) return { title: it.q, html: `<p>${date ? '這天不在行程（2/3–2/16）內。' : '是哪一天？'}</p><div class="chips">${DAYS.map((d) => `<button class="chip" data-askday="${it.id}|${d.date}">${md(d.date)} ${esc(d.dow)}</button>`).join('')}</div>` };
       const t = `${md(day.date)}（${day.dow}）${day.title}`;
       if (it.act === 'weather') return { title: `${t}｜天候備案`, html: `<p>${esc(day.weather)}</p><p class="muted">這裡查不到即時天氣，請看 <a href="https://www.metservice.com/" target="_blank" rel="noopener">MetService</a>。</p>` };
       if (it.act === 'stay') { const a = lodgesOf(day.id); return { title: `${t}｜住宿`, html: a.length ? (a.length > 1 ? `<p>這晚重複訂了 ${a.length} 間，還沒決定：</p>` : '') + a.map((l) => lodgeFold(l, a.length === 1)).join('') : '<p>這天沒有住宿。</p>' }; }
       return { title: t, html: `<p><b>出發：${esc(day.depart)}</b></p><ul>${day.items.filter((i) => i.fixed || i.pri === '必去').map((i) => `<li>${i.fixed ? '❗' : ''}<b>${esc(i.s || '')}</b> ${esc(i.name)}${i.note ? `<small>${esc(i.note)}</small>` : ''}</li>`).join('')}</ul>${goto('days|' + day.id, '看完整時間表')}` };
     }
     if (it.act === 'overview') return { title: it.q, html: `<ul>${DAYS.map((d) => `<li><b>${md(d.date)}（${d.dow}）</b> ${esc(d.title)}</li>`).join('')}</ul>` };
+    if (it.act === 'border') { const b = BORDER.find((x) => x.id === qaBorderKey_(it.key, date)); return { title: b.title, html: borderBody(b) }; }
     if (it.act === 'spend') return { title: it.q, html: `<p>訂單花費統計在「總覽」。旅途中在 LINE 記的帳，請在群組輸入「花費」。</p>${goto('dash', '看花費統計')}` };
     if (it.act === 'settle') return { title: it.q, html: '<p>分帳記在 LINE 小幫手，請在群組輸入「結算」。</p>' };
     if (it.act === 'packing') return { title: it.q, html: PACKING.map((g) => `<p><b>${esc(g.cat)}</b><br>${g.items.map(esc).join('、')}</p>`).join('') };
@@ -954,7 +1074,7 @@
 
   function fromHash(keepScroll) {
     const [v0, d0] = location.hash.slice(1).split(/[-/]/);
-    show(['dash', 'days', 'map', 'book', 'go', 'ask'].includes(v0) ? v0 : 'dash', { day: d0 && dayById(d0) ? d0 : undefined, keepScroll });
+    show(['dash', 'days', 'map', 'border', 'book', 'go', 'ask'].includes(v0) ? v0 : 'dash', { day: d0 && dayById(d0) ? d0 : undefined, keepScroll });
   }
   window.addEventListener('hashchange', () => fromHash(false));
   fromHash(true);

@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-title" content="南島自駕">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-180.png">
-  <meta name="claude:search" content="紐西蘭南島 11 天自駕互動行程：每日時間表、路線地圖、住宿訂房與取消期限、活動預約、打包清單和出發提醒。可勾選完成項目與調整時間。湖水藍與森林綠的旅遊雜誌風格。">
-  <meta name="description" content="2027/2/5–2/15 紐西蘭南島自駕互動行程">
+  <meta name="claude:search" content="紐西蘭南島自駕 14 天互動行程：每日時間表、出入境須知、路線地圖、住宿訂房與取消期限、活動預約、打包清單和出發提醒。可勾選完成項目與調整時間。湖水藍與森林綠的旅遊雜誌風格。">
+  <meta name="description" content="2027/2/3–2/16 紐西蘭南島自駕互動行程">
   <link rel="stylesheet" href="css/leaflet.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -36,8 +36,8 @@
     </svg>
     <div class="hero-inner">
       <p class="eyebrow">South Island · Aotearoa New Zealand</p>
-      <h1>紐西蘭南島自駕<span>11 天 10 夜</span></h1>
-      <p class="hero-sub">2027 / 2 / 5 – 2 / 15　·　Christchurch 出發 · 環南島一圈</p>
+      <h1>紐西蘭南島自駕<span>14 天</span></h1>
+      <p class="hero-sub">2027 / 2 / 3 – 2 / 16　·　南島 11 天 10 夜，來回停留墨爾本</p>
       <p class="hero-count" id="countdown"></p>
     </div>
   </header>
@@ -46,6 +46,7 @@
     <button data-view="dash" class="on">總覽</button>
     <button data-view="days">每日行程</button>
     <button data-view="map">地圖</button>
+    <button data-view="border">出入境</button>
     <button data-view="book">預約管理</button>
     <button data-view="go">出發提醒</button>
     <button data-view="ask">問答</button>
@@ -67,13 +68,14 @@
         </div>
       </div>
     </section>
+    <section id="view-border" class="view"></section>
     <section id="view-book" class="view"></section>
     <section id="view-go" class="view"></section>
     <section id="view-ask" class="view"></section>
   </main>
 
   <footer class="foot">
-    <p>所有時間為紐西蘭當地時間（NZDT, UTC+13）。距離與時間為規劃估算，實際依道路、天候、交通調整。</p>
+    <p>所有時間都是當地時間（台灣、新加坡 UTC+8；墨爾本 UTC+11；紐西蘭 UTC+13）。距離與時間為規劃估算，實際依道路、天候、交通調整。</p>
     <p>離線版：勾選與備註只存在這支手機，不會和旅伴同步。</p>
   </footer>
 
@@ -83,6 +85,7 @@
   <script src="js/data.js"></script>
   <script src="js/lodgings.js"></script>
   <script src="js/prep.js"></script>
+  <script src="js/border.js"></script>
   <script src="js/basemap.js"></script>
   <script src="js/routes.js"></script>
   <script src="js/qa.js"></script>
