@@ -138,16 +138,34 @@ var TRIP = {
     },
     {
      "s": "08:30",
-     "e": "10:15",
+     "e": "09:45",
      "name": "維多利亞女王市場早餐",
      "place": "Queen Victoria Market",
-     "note": "週五開到 15:00（週一休）。現炸果醬甜甜圈、香腸堡、咖啡。蜂蜜不能帶進紐西蘭，別買",
+     "note": "週五開到 15:00（週一休）。現炸果醬甜甜圈、香腸堡；後面還有三家店，先別吃太飽。蜂蜜不能帶進紐西蘭，別買",
+     "fixed": false,
+     "must": true
+    },
+    {
+     "s": "09:55",
+     "e": "10:15",
+     "name": "Bakemono 買可頌",
+     "place": "Bakemono Bakers",
+     "note": "從市場走約 10 分鐘。柚子杏仁可頌，只有外帶；排太長就一個人排，其他人先去隔壁買咖啡",
      "fixed": false,
      "must": true
     },
     {
      "s": "10:15",
-     "e": "11:30",
+     "e": "10:40",
+     "name": "Little Rogue 咖啡",
+     "place": "Little Rogue",
+     "note": "在 Bakemono 旁的巷子裡。抹茶拿鐵、flat white；座位少",
+     "fixed": false,
+     "must": true
+    },
+    {
+     "s": "10:40",
+     "e": "11:35",
      "name": "維多利亞州立圖書館",
      "place": "State Library Victoria",
      "note": "看八角形閱覽室，免費。圓頂 5、6 樓可能沒開放",
@@ -155,16 +173,25 @@ var TRIP = {
      "must": true
     },
     {
-     "s": "11:30",
-     "e": "13:15",
-     "name": "咖啡巷弄早午餐、拱廊街、塗鴉巷",
+     "s": "11:45",
+     "e": "12:35",
+     "name": "Time after time 早午餐",
+     "place": "Time after time（7 Howey Place）",
+     "note": "無花果可頌、炭黑可頌。6 個人可能要分桌",
+     "fixed": false,
+     "must": true
+    },
+    {
+     "s": "12:35",
+     "e": "13:25",
+     "name": "Degraves 咖啡街、拱廊街、塗鴉巷",
      "place": "Degraves Street / Centre Place",
      "note": "逛 The Block Arcade 和 Hosier Lane",
      "fixed": false,
      "must": true
     },
     {
-     "s": "13:15",
+     "s": "13:25",
      "e": "14:15",
      "name": "福林德街車站、聯邦廣場",
      "place": "Flinders Street Station",
@@ -1497,56 +1524,74 @@ var TRIP = {
      "must": true
     },
     {
-     "s": "09:50",
-     "e": "10:30",
-     "name": "Lune 可頌早餐",
-     "place": "Lune Croissanterie CBD",
-     "note": "161 Collins Street，賣完就關",
+     "s": "09:45",
+     "e": "10:20",
+     "name": "搭電車去 Fitzroy",
+     "place": "Collins Street → Brunswick Street",
+     "note": "車站旁 Collins Street 搭 11 號電車，在 Johnston Street 附近下車，約 25 分鐘；上車刷信用卡",
      "fixed": false,
      "must": true
     },
     {
-     "s": "10:30",
-     "e": "11:30",
+     "s": "10:20",
+     "e": "11:05",
+     "name": "Mile End 貝果早餐",
+     "place": "Mile End Bagels",
+     "note": "蒙特婁式貝果，煙燻鮭魚口味最多人推薦。08:00–15:00",
+     "fixed": false,
+     "must": true
+    },
+    {
+     "s": "11:20",
+     "e": "12:00",
+     "name": "Good Measure 咖啡",
+     "place": "Good Measure（Lygon Street）",
+     "note": "從貝果店走約 15 分鐘。招牌 Mont Blanc 冰咖啡",
+     "fixed": false,
+     "must": true
+    },
+    {
+     "s": "12:30",
+     "e": "13:05",
      "name": "皇家植物園",
      "place": "Royal Botanic Gardens",
-     "note": "從 Swanston Street 搭 3、5、6、16、64、67、72 號電車往南約 10 分鐘，上車刷信用卡",
+     "note": "走到 Swanston Street 搭 3、5、6、16、64、67、72 號電車往南約 20 分鐘，上車刷信用卡",
      "fixed": false,
      "must": true
     },
     {
-     "s": "11:30",
-     "e": "12:15",
+     "s": "13:05",
+     "e": "13:40",
      "name": "戰爭紀念館頂樓看市景",
      "place": "Shrine of Remembrance",
-     "note": "就在植物園旁，免費",
+     "note": "就在植物園旁，免費。行程晚了就跳過",
      "fixed": false,
-     "must": true
+     "must": false
     },
     {
-     "s": "12:15",
-     "e": "13:30",
-     "name": "南岸河景午餐",
-     "place": "Southbank Promenade",
-     "note": "",
-     "fixed": false,
-     "must": true
-    },
-    {
-     "s": "13:30",
+     "s": "13:50",
      "e": "15:00",
-     "name": "NGV 美術館",
+     "name": "NGV 美術館、簡單午餐",
      "place": "NGV International",
-     "note": "免費，NGV Triennial 大展展到 4/11。下午最熱時吹冷氣",
+     "note": "免費，NGV Triennial 大展展到 4/11。餓了在館內咖啡廳或旁邊的南岸吃",
      "fixed": false,
      "must": true
     },
     {
-     "s": "15:00",
-     "e": "16:15",
+     "s": "15:10",
+     "e": "15:40",
      "name": "百貨採買伴手禮",
      "place": "Emporium / Melbourne Central",
      "note": "巧克力、保養品、Tim Tam；要退稅就留發票。累了可跳過，早點回機場",
+     "fixed": false,
+     "must": false
+    },
+    {
+     "s": "15:45",
+     "e": "16:00",
+     "name": "Overlay 外帶咖啡",
+     "place": "Overlay Coffee",
+     "note": "花生奶蓋拿鐵。16:00 打烊，買完走 15 分鐘到 Southern Cross 車站",
      "fixed": false,
      "must": false
     },
@@ -2475,6 +2520,7 @@ var TRIP = {
    "points": [
     "早上先退房，行李放 Southern Cross 車站置物櫃，或問住宿能不能寄放。",
     "維多利亞女王市場週五營業到 15:00，離住宿走路約 15 分鐘。",
+    "順路的店：Bakemono（可頌，07:30–15:00）、Little Rogue（咖啡，07:30–17:00）、Time after time（可頌早午餐，07:00–15:30）、Degraves 咖啡街。",
     "最晚 15:10 搭上 SkyBus，從 Southern Cross 車站出發，約 30 分鐘；6 個人也可比較叫大車的價錢。",
     "這段和前面分開出票，要重新報到和托運：1 件 23 kg，手提 7 kg。",
     "上機前吃完或丟掉水果和生鮮。",
@@ -2496,6 +2542,22 @@ var TRIP = {
     [
      "墨爾本機場",
      "https://www.melbourneairport.com.au/terminal-2-guide"
+    ],
+    [
+     "📍 Bakemono Bakers",
+     "https://www.google.com/maps/search/?api=1&query=Bakemono%20Bakers%2C%20273%20Little%20Lonsdale%20St%2C%20Melbourne%20VIC%203000"
+    ],
+    [
+     "📍 Little Rogue",
+     "https://www.google.com/maps/search/?api=1&query=Little%20Rogue%2C%2012%20Drewery%20Ln%2C%20Melbourne%20VIC%203000"
+    ],
+    [
+     "📍 Time after time",
+     "https://www.google.com/maps/search/?api=1&query=Time%20after%20time%2C%207%20Howey%20Pl%2C%20Melbourne%20VIC%203000"
+    ],
+    [
+     "📍 Degraves 咖啡街",
+     "https://www.google.com/maps/search/?api=1&query=Degraves%20St%2C%20Melbourne%20VIC%203000"
     ]
    ]
   },
@@ -2577,6 +2639,7 @@ var TRIP = {
     "紐西蘭買的蜂蜜、肉乾、羊毛皮製品、木製品都要申報。走過農場或步道的鞋子也要申報，先刷乾淨。",
     "在墨爾本轉機 11 小時 25 分。領行李後可寄放機場寄物處（T2、T3 之間一樓，06:00–24:00，付費）。",
     "週一維多利亞女王市場休息，改逛皇家植物園、戰爭紀念館、NGV 美術館和百貨。",
+    "順路的店：Mile End（貝果，08:00–15:00）、Good Measure（咖啡，08:00–23:00）、Overlay（咖啡，07:30–16:00）。前兩家在免費電車區外，搭車要刷卡。",
     "最晚 16:25 在 Southern Cross 車站搭上 SkyBus；要退稅就 15:45 前走。",
     "新航托運 25 kg、手提 7 kg；行李直掛桃園，確認行李條是 TPE。",
     "要辦退稅就提早到，商品和發票帶在手上。"
@@ -2605,6 +2668,18 @@ var TRIP = {
     [
      "退稅 TRS",
      "https://www.abf.gov.au/entering-and-leaving-australia/tourist-refund-scheme"
+    ],
+    [
+     "📍 Mile End Bagels",
+     "https://www.google.com/maps/search/?api=1&query=Mile%20End%20Bagels%2C%2014%20Johnston%20St%2C%20Fitzroy%20VIC%203065"
+    ],
+    [
+     "📍 Good Measure",
+     "https://www.google.com/maps/search/?api=1&query=Good%20Measure%2C%20193%20Lygon%20St%2C%20Carlton%20VIC%203053"
+    ],
+    [
+     "📍 Overlay Coffee",
+     "https://www.google.com/maps/search/?api=1&query=Overlay%20Coffee%2C%20320%20Little%20Lonsdale%20St%2C%20Melbourne%20VIC%203000"
     ]
    ]
   },

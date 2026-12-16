@@ -679,7 +679,7 @@
   }
 
   const MAP_DAYS = DAYS.filter((d) => d.route.length);
-  const MEL_DAYS = { d0: ['southern-cross', 'qvm', 'slv', 'laneways', 'flinders'], d10: ['southern-cross', 'lune', 'mel-gardens', 'shrine', 'southbank', 'ngv', 'emporium'] };
+  const MEL_DAYS = { d0: ['southern-cross', 'qvm', 'bakemono', 'little-rogue', 'slv', 'time-after-time', 'laneways', 'flinders'], d10: ['southern-cross', 'mile-end', 'good-measure', 'mel-gardens', 'shrine', 'ngv', 'emporium', 'overlay'] };
   function renderMapChips() {
     $('#map-days').innerHTML = `<button class="chip ${mapDay === 'all' ? 'on' : ''}" data-mapday="all">全程路線</button>` +
       MAP_DAYS.map((d) => `<button class="chip ${mapDay === d.id ? 'on' : ''}" data-mapday="${d.id}"><i style="background:${DAY_COLORS[d.n]}"></i>${md(d.date)}${MEL_DAYS[d.id] ? ' 墨爾本' : ''}</button>`).join('');
@@ -761,7 +761,7 @@ dayTowns = NZ_LODGE.filter((l) => l.nights.includes(d.id) || (prev && l.nights.i
   }
   function renderMapInfoMel(d, ids) {
     const at = (id) => { const it = d.items.find((x) => x.stop === id); return it && it.s ? `${it.s}${it.e ? '–' + it.e : ''} · ` : ''; };
-    $('#map-info').innerHTML = `<div class="mi-info"><div class="muted">Day ${d.n}｜${md(d.date)}（${d.dow}）</div><h3>${d.id === 'd0' ? '去程墨爾本：市場與市中心' : '回程墨爾本：花園、美術館與採買'}</h3>
+    $('#map-info').innerHTML = `<div class="mi-info"><div class="muted">Day ${d.n}｜${md(d.date)}（${d.dow}）</div><h3>${d.id === 'd0' ? '去程墨爾本：市場與巷弄咖啡' : '回程墨爾本：貝果、咖啡、花園與美術館'}</h3>
       <div class="muted">${d.id === 'd0' ? '18:20 從 T2 飛基督城，最晚 15:10 搭 SkyBus' : '08:00 到 T2，19:25 飛新加坡，最晚 16:25 搭 SkyBus'}</div>
       <ul class="legs">${ids.map((id, i) => { const s = STOPS[id]; return `<li><div class="stopn" data-stop="${id}"><span class="pin"><span class="mk mk-${s.type}" style="width:20px;height:20px;border-width:1px"><span style="font-size:10px">${TYPE_ICON[s.type]}</span></span></span><div><b>${i + 1}. ${esc(s.zh)}</b><div class="muted">${at(id)}${esc(s.name)}</div></div></div></li>`; }).join('')}</ul>
       <div class="src-note">虛線只是前後順序，不是實際走的路。</div>
